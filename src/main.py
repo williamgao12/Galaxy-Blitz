@@ -10,6 +10,9 @@ def loadPilImage(url):
     # Loads a PIL image from a url
     return Image.open(urlopen(url)) 
 
+imageURL = "https://img.freepik.com/free-photo/beautiful-shining-stars-night-sky_181624-622.jpg?t=st=1744994945~exp=1744998545~hmac=5203810e9bf48aca40886feb74c3cff6cf3705e2890406eb59b83cc3f90c2819&w=1380"
+imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/earth-ball-planet-isolated_23-2151806117-removebg-preview.png"
+imageURLSaturn = "https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stunning-3d-render-ringed-planet-celestial-body-cosmic-wonder_191095-79308-removebg-preview.png"
 # Distance
 def distance(x0, y0, x1, y1):
     return ((x1-x0)**2 + (y1-y0)**2) ** 0.5
@@ -26,30 +29,65 @@ screenHeight = root.winfo_screenheight()
 root.destroy()
 root = tk.Tk()
 
-# Image
-image_url = "https://img.freepik.com/premium-photo/stars-galaxy-outer-space-sky-night-universe-black-starry-background-shiny-starfield_146539-135.jpg?semt=ais_hybrid&w=740"
-response = requests.get(image_url)
-image = Image.open(BytesIO(response.content))
-
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
-    pass
-    #app.saturnUrl =
+    #Rectangle Size
+
+    app.cx = app.width/2
+    app.cy = app.height/2
+    app.length = app.width - app.width/10
+    app.tall = app.height - app.height/3
+    app.floatRange = 20
+    app.stepsPerSecond = 1000
+
+    #Background Image
+    pil = loadPilImage("https://img.freepik.com/free-photo/beautiful-shining-stars-night-sky_181624-622.jpg?t=st=1744994945~exp=1744998545~hmac=5203810e9bf48aca40886feb74c3cff6cf3705e2890406eb59b83cc3f90c2819&w=1380")
+    app.imgW, app.imgH = pil.size
+    
+    #app.earthUrl =
+    pil = loadPilImage("https://img.freepik.com/free-psd/detailed-3d-model-earth-transparent-background_84443-29384.jpg?ga=GA1.1.1725902660.1744996116&semt=ais_hybrid&w=740")
+    app.earthX, app.earthY = 220,200
+    app.earthDY = 2
+    app.earthBaseY = app.earthY
+    
+    #app.saturnURL =
+    pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stunning-3d-render-ringed-planet-celestial-body-cosmic-wonder_191095-79308-removebg-preview.png")
+    app.saturnX, app.saturnY = 1000, 200
+    app.saturnDY = 3.5
+    app.saturnBaseY = app.saturnY
+
 def redrawAll(app):
-    drawRect(app.width/2, app.height/2, app.width - app.width/10, app.height - app.height/3, fill = image.show(), border = 'black', align= 'center')
+    drawImage(imageURL, 175,100)
     #likePill = loadPill(app.EarthUrl)
+    
+    drawRect(175, 100, 1380, 920, fill = None, border = 'gray', borderWidth = 50)
+
+    drawRect(350, 750, 200, 100, fill = 'gray')
+    drawLabel("Press for Earth",450, 800, size = 25)
+
+    drawRect(1180, 740, 200, 100, fill = 'gray')
+    drawLabel("Press for Saturn",1280, 790,size = 25)
+
+    drawLabel(" Space Game", app.width/2, 120, fill = 'blue', size = 30, border = 'black')
+
+    drawImage(imageURLEarth, app.earthX, app.earthY)
+
+    drawImage(imageURLSaturn, app.saturnX, app.saturnY )
+
 
 def onMousePress(app, mouseX, mouseY):
     if distance(mouseX,mouseY,app.width/2, app.height/2) < app.width/10:
-        app.saturnUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.earthUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.moonUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.marsUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.venusUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.mercuryUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.jupiterUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.neptuneUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
-        app.uranusUrl = "https://cdn.pixabay.com/photo/2013/07/12/16/00/saturn-73324_960_720.png"
+        pass
+
+def onStep(app):
+    app.earthY += app.earthDY
+    if abs(app.earthY - app.earthBaseY) > app.floatRange:
+        app.earthDY *= -1
+
+    # Saturn bounce
+    app.saturnY += app.saturnDY
+    if abs(app.saturnY - app.saturnBaseY) > app.floatRange:
+        app.saturnDY *= -1
 runApp(width=screenWidth, height=screenHeight)
 
