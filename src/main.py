@@ -68,33 +68,34 @@ def onAppStart(app):
     app.saturnBaseY = app.saturnY
 
 def redrawAll(app):
-    drawImage(imageURL, 175,90)
-    #likePill = loadPill(app.EarthUrl)
-    
-    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
+    if(app.titleScreen):
+        drawImage(imageURL, 175,90)
+        #likePill = loadPill(app.EarthUrl)
+        
+        drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
 
-    earthBtnX = app.width * 0.21
-    earthBtnY = app.height * 0.75
-    drawRect(earthBtnX, earthBtnY, 200,100, fill = 'gray')
-    earthLabelX = app.width * 0.27
-    earthLabelY = app.height * 0.8
-    drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
+        earthBtnX = app.width * 0.21
+        earthBtnY = app.height * 0.75
+        drawRect(earthBtnX, earthBtnY, 200,100, fill = 'gray')
+        earthLabelX = app.width * 0.27
+        earthLabelY = app.height * 0.8
+        drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
 
-    saturnBtnX = app.width * 0.69
-    saturnBtnY = app.height * 0.75
-    drawRect(saturnBtnX, saturnBtnY, 200,100, fill = 'gray')
-    saturnLabelX = app.width * 0.75
-    saturnLabelY = app.height * 0.8
-    drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
+        saturnBtnX = app.width * 0.69
+        saturnBtnY = app.height * 0.75
+        drawRect(saturnBtnX, saturnBtnY, 200,100, fill = 'gray')
+        saturnLabelX = app.width * 0.75
+        saturnLabelY = app.height * 0.8
+        drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
 
-    drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
+        drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
 
-    drawImage(imageURLEarth, app.earthX, app.earthY)
+        drawImage(imageURLEarth, app.earthX, app.earthY)
 
-    drawImage(imageURLSaturn, app.saturnX, app.saturnY )
+        drawImage(imageURLSaturn, app.saturnX, app.saturnY )
     elif(app.saturnBattleScreen):
         #saturn battle sequence screen activated
-        drawImage(imageURLStars, 175, 100)
+        drawImage(imageURL, 175, 100)
 
 
 
