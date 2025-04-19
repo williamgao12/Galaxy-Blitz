@@ -28,7 +28,7 @@ screenWidth = root.winfo_screenwidth()
 screenHeight = root.winfo_screenheight()
 root.destroy()
 root = tk.Tk()
-#Refer to Citations 1 in citations.txt for this block of code above
+#Refer to Citations 1 in citations.txt for this code
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):

@@ -7,3 +7,9 @@ In addition, your code must also include citations directly in the code that
 make it clear where you use code that is partly or entirely not of your 
 original design, and what the source is for that code.
 ------------------------------------>
+1. Screen Size Fitting:
+    Source: ChatGPT
+    Motive: We wanted to make the app fit any user's screen size regardless of their 
+    screen size.
+    Prompt: How to make the app size the same size as the user's screen
+
