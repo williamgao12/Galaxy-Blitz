@@ -1,5 +1,5 @@
 from cmu_graphics import *
-import tkinter as tk
+import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 import requests
 from io import BytesIO
@@ -22,13 +22,13 @@ def distance(x0, y0, x1, y1):
 #*******************************************************************************************************************************************************************************************
 
 
-# makes app the size of the screen
+# makes app the size of the screen 
 root = tk.Tk()
 screenWidth = root.winfo_screenwidth()
 screenHeight = root.winfo_screenheight()
 root.destroy()
 root = tk.Tk()
-
+#Refer to Citations 1 in citations.txt for this block of code above
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
