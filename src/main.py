@@ -74,16 +74,16 @@ def redrawAll(app):
 
     earthBtnX = app.width * 0.21
     earthBtnY = app.height * 0.75
-    drawRect(earthBtnX, earthBtnY, 200,100, fill = 'gray')
+    drawRect(earthBtnX, earthBtnY, app.width * 0.125,app.height*0.0725, fill = 'gray')
     earthLabelX = app.width * 0.27
-    earthLabelY = app.height * 0.8
+    earthLabelY = app.height * 0.77
     drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
 
-    saturnBtnX = app.width * 0.69
+    saturnBtnX = app.width * 0.64
     saturnBtnY = app.height * 0.75
-    drawRect(saturnBtnX, saturnBtnY, 200,100, fill = 'gray')
-    saturnLabelX = app.width * 0.75
-    saturnLabelY = app.height * 0.8
+    drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
+    saturnLabelX = app.width * 0.7
+    saturnLabelY = app.height * 0.77
     drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
 
     drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
@@ -99,13 +99,13 @@ def redrawAll(app):
 
 def onMousePress(app, mouseX, mouseY):
     earthBtnX = app.width * 0.21
-    earthBtnY = app.height * 0.75
-    if (mouseX > earthBtnX and mouseX < (earthBtnX+ 200) and mouseY > earthBtnY and mouseY < (earthBtnY+100)):
+    earthBtnY = app.height * 0.85
+    if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
         pass
 
     saturnBtnX = app.width * 0.69
-    saturnBtnY = app.height * 0.75
-    if (mouseX > saturnBtnX and mouseX < (saturnBtnX+200) and mouseY > saturnBtnY and mouseY < (saturnBtnY+100)):
+    saturnBtnY = app.height * 0.85
+    if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
         pass
 
 def onStep(app):
