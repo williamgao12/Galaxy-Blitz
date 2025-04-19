@@ -1,11 +1,6 @@
 from cmu_graphics import *
-<<<<<<< HEAD
 from platform_1 import Platform
-from Conversion import conversion
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
-=======
-import tkinter as tk
->>>>>>> 83403ab27734f2933f9fcc7bf0eed67b7acec6b2
 from PIL import Image
 import requests
 from io import BytesIO
@@ -38,22 +33,12 @@ root = tk.Tk()
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
-<<<<<<< HEAD
     #Variables to keep track of which screen is activated
-    app.titleScreen = True
-    app.saturnBattleScreen = False
+    app.titleScreen = False
+    app.saturnBattleScreen = True
     app.earthBattleScreen = False
     app.travelScreen = False
 
-    #Platform List for battle sequence
-    #Note that the parameters are (does it move?, fraction of screen x
-    #fraction of screen y, fraction of screen width, fraction of screen height)
-    #therefore each parameter should be between 1-100
-    app.platforms = [Platform(False, 90, 90, 10, 10, 10), 
-                     Platform(False, 0, 10, 10, 10, 10),]
-
-=======
->>>>>>> 83403ab27734f2933f9fcc7bf0eed67b7acec6b2
     #Rectangle Size
 
     app.cx = app.width/2
@@ -83,39 +68,10 @@ def onAppStart(app):
     app.saturnBaseY = app.saturnY
 
 def redrawAll(app):
-<<<<<<< HEAD
-    if(app.titleScreen):
-        #title screen being activated
-        drawImage(imageURLStars, 175,100)
-        #likePill = loadPill(app.EarthUrl)
-        
-        drawRect(175, 100, 1380, 920, fill = None, border = 'gray', borderWidth = 50)
-
-        drawRect(350, 750, 200, 100, fill = 'gray')
-        drawLabel("Press for Earth",450, 800, size = 25)
-
-        drawRect(1180, 740, 200, 100, fill = 'gray')
-        drawLabel("Press for Saturn",1280, 790,size = 25)
-
-        drawLabel(" Space Game", app.width/2, 120, fill = 'blue', size = 30, border = 'black')
-
-        drawImage(imageURLEarth, app.earthX, app.earthY)
-
-        drawImage(imageURLSaturn, app.saturnX, app.saturnY )
-    elif(app.saturnBattleScreen):
-        #saturn battle sequence screen activated
-        drawImage(imageURLStars, 0, 0)
-        print(app.height, app.width)
-        #drawingPlatforms
-        for plat in app.platforms:
-            drawRect(plat.x, plat.y, plat.width, plat.height, fill = "green")
-
-=======
     drawImage(imageURL, 175,90)
     #likePill = loadPill(app.EarthUrl)
     
     drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
->>>>>>> 83403ab27734f2933f9fcc7bf0eed67b7acec6b2
 
     earthBtnX = app.width * 0.21
     earthBtnY = app.height * 0.75
@@ -136,6 +92,14 @@ def redrawAll(app):
     drawImage(imageURLEarth, app.earthX, app.earthY)
 
     drawImage(imageURLSaturn, app.saturnX, app.saturnY )
+    elif(app.saturnBattleScreen):
+        #saturn battle sequence screen activated
+        drawImage(imageURLStars, 175, 100)
+
+
+
+
+
 
 
 def onMousePress(app, mouseX, mouseY):
