@@ -1,5 +1,4 @@
 from cmu_graphics import *
-from platform_1 import Platform
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 import requests
