@@ -10,9 +10,7 @@ def loadPilImage(url):
     # Loads a PIL image from a url
     return Image.open(urlopen(url)) 
 
-imageURL = "https://img.freepik.com/free-photo/beautiful-shining-stars-night-sky_181624-622.jpg?t=st=1744994945~exp=1744998545~hmac=5203810e9bf48aca40886feb74c3cff6cf3705e2890406eb59b83cc3f90c2819&w=1380"
-imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/earth-ball-planet-isolated_23-2151806117-removebg-preview.png"
-imageURLSaturn = "https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stunning-3d-render-ringed-planet-celestial-body-cosmic-wonder_191095-79308-removebg-preview.png"
+imageURL = "https://github.com/Dexpressoo/Charles-Hu---15-112-TP/blob/main/STScI-01EVVCR6Q459TC4BT6G5SB0H3W%20(2).jpg?raw=true"
 # Distance
 def distance(x0, y0, x1, y1):
     return ((x1-x0)**2 + (y1-y0)**2) ** 0.5
@@ -37,7 +35,7 @@ def onAppStart(app):
     app.cx = app.width/2
     app.cy = app.height/2
 
-    app.rectWidth = app.width * 0.81
+    app.rectWidth = app.width * 0.81 + app.width * 0.01
     app.rectHeight = app.height*0.88
     app.buttonW = app.height * 0.15
     app.buttonH = app.height * 0.1
@@ -61,10 +59,10 @@ def onAppStart(app):
     app.saturnBaseY = app.saturnY
 
 def redrawAll(app):
-    drawImage(imageURL, 175,90)
+    drawImage(imageURL,app.width*0.09,app.height*0.06)
     #likePill = loadPill(app.EarthUrl)
     
-    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 15, align = 'center')
+    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 20, align = 'center')
 
 
 
