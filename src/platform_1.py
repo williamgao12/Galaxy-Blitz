@@ -1,15 +1,28 @@
 from Conversion import conversion
+import tkinter as tk # Refer to Citation 1 in citations.txt for this line
+
+# makes app the size of the screen
+root = tk.Tk()
+screenWidth = root.winfo_screenwidth()
+screenHeight = root.winfo_screenheight()
+root.destroy()
+root = tk.Tk()
 
 class Platform:
-    def __init__(self, move, x, y, width, height, speed):
+    def __init__(self, move, x, y, width, height, left, right, speed, color):
         self.move = move
-        self.x = conversion(x, 800)
-        self.y = conversion(x, 800)
-        self.width = conversion(width, 800)
-        self.height = conversion(height, 800)
+        self.x = conversion(x, screenWidth)
+        self.y = conversion(y, screenHeight)
+        self.width = conversion(width, screenWidth)
+        self.height = conversion(height, screenHeight)
         self.speed = speed
+        self.left = conversion(left, screenWidth)
+        self.right = conversion(right, screenWidth)
+        self.color = color
     def isTouching(self, mouseX, mouseY):
         return self.x <= mouseX <= self.x + self.width and self.y <= mouseY <= self.y + self.height 
     def movePlatform(self):
         self.x += self.speed
+    def changeDirection(self):
+        self.speed *= -1
     
