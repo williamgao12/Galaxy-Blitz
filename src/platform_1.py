@@ -19,8 +19,14 @@ class Platform:
         self.left = conversion(left, screenWidth)
         self.right = conversion(right, screenWidth)
         self.color = color
-    def isTouching(self, mouseX, mouseY):
-        return self.x <= mouseX <= self.x + self.width and self.y <= mouseY <= self.y + self.height 
+    def isTouching(self, x, y, width, height):
+        selfBottom = self.y + self.height
+        otherbottom = y + height
+        selfRight = self.x + self.width
+        otherRight = x + width
+        if(selfBottom >= y and otherbottom >= self.y and self.x <= otherRight and x <= selfRight):
+                return True
+        return False
     def movePlatform(self):
         self.x += self.speed
     def changeDirection(self):
