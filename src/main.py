@@ -36,40 +36,51 @@ def onAppStart(app):
 
     app.cx = app.width/2
     app.cy = app.height/2
-    app.length = app.width - app.width/10
-    app.tall = app.height - app.height/3
-    app.floatRange = 20
-    app.stepsPerSecond = 1000
+
+    app.rectWidth = app.width * 0.83
+    app.rectHeight = app.height*0.90
+    app.buttonW = app.height * 0.15
+    app.buttonH = app.height * 0.1
+    app.floatRange = 15
+    app.stepsPerSecond = 2
 
     #Background Image
-    pil = loadPilImage("https://img.freepik.com/free-photo/beautiful-shining-stars-night-sky_181624-622.jpg?t=st=1744994945~exp=1744998545~hmac=5203810e9bf48aca40886feb74c3cff6cf3705e2890406eb59b83cc3f90c2819&w=1380")
+    pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/wmremove-transformed.jpeg")
     app.imgW, app.imgH = pil.size
     
     #app.earthUrl =
-    pil = loadPilImage("https://img.freepik.com/free-psd/detailed-3d-model-earth-transparent-background_84443-29384.jpg?ga=GA1.1.1725902660.1744996116&semt=ais_hybrid&w=740")
-    app.earthX, app.earthY = 220,200
+    pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/wmremove-transformed.jpeg")
+    app.earthX, app.earthY = app.width * 0.15, app.height * 0.2
     app.earthDY = 2
     app.earthBaseY = app.earthY
     
     #app.saturnURL =
     pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stunning-3d-render-ringed-planet-celestial-body-cosmic-wonder_191095-79308-removebg-preview.png")
-    app.saturnX, app.saturnY = 1000, 200
+    app.saturnX, app.saturnY = app.width * 0.55, app.height * 0.2
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
 
 def redrawAll(app):
-    drawImage(imageURL, 175,100)
+    drawImage(imageURL, 175,90)
     #likePill = loadPill(app.EarthUrl)
     
-    drawRect(175, 100, 1380, 920, fill = None, border = 'gray', borderWidth = 50)
+    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
 
-    drawRect(350, 750, 200, 100, fill = 'gray')
-    drawLabel("Press for Earth",450, 800, size = 25)
+    earthBtnX = app.width * 0.21
+    earthBtnY = app.height * 0.75
+    drawRect(earthBtnX, earthBtnY, 200,100, fill = 'gray')
+    earthLabelX = app.width * 0.27
+    earthLabelY = app.height * 0.8
+    drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
 
-    drawRect(1180, 740, 200, 100, fill = 'gray')
-    drawLabel("Press for Saturn",1280, 790,size = 25)
+    saturnBtnX = app.width * 0.69
+    saturnBtnY = app.height * 0.75
+    drawRect(saturnBtnX, saturnBtnY, 200,100, fill = 'gray')
+    saturnLabelX = app.width * 0.75
+    saturnLabelY = app.height * 0.8
+    drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
 
-    drawLabel(" Space Game", app.width/2, 120, fill = 'blue', size = 30, border = 'black')
+    drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
 
     drawImage(imageURLEarth, app.earthX, app.earthY)
 
@@ -77,8 +88,15 @@ def redrawAll(app):
 
 
 def onMousePress(app, mouseX, mouseY):
-    if distance(mouseX,mouseY,app.width/2, app.height/2) < app.width/10:
-        pass
+    earthBtnX = app.width * 0.21
+    earthBtnY = app.height * 0.75
+    if (mouseX > earthBtnX and mouseX < (earthBtnX+ 200) and mouseY > earthBtnY and mouseY < (earthBtnY+100)):
+        return transition.py
+
+    saturnBtnX = app.width * 0.69
+    saturnBtnY = app.height * 0.75
+    if (mouseX > saturnBtnX and mouseX < (saturnBtnX+200) and mouseY > saturnBtnY and mouseY < (saturnBtnY+100)):
+        return transitionS.py
 
 def onStep(app):
     app.earthY += app.earthDY
