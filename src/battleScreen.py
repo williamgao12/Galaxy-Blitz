@@ -71,10 +71,10 @@ def redrawAll(app):
 def onKeyHold(app, key):
     app.keyPressed = True
     if("left" in key):
-        app.x -=5
+        app.x -=7
         app.dir = "left"
     if("right" in key):
-        app.x +=5
+        app.x +=7
         app.dir = "right"
 
 def onKeyPress(app, key):
@@ -118,8 +118,15 @@ def onStep(app):
     app.y += app.dy
     for plat in app.platforms:
         if(plat.isTouching(app.x, app.y, 40, 80)):
-            app.y = plat.y - 80
-            app.dy = 0
+            #checks if the player bumps their head and modifies physics
+            if(app.y+app.height > plat.y):
+                app.dy = -app.dy
+            #checks if the player is on top of the platform
+            if(app.y < plat.y):
+                app.y = plat.y - 80
+                app.dy = 0
+                app.x +=plat.speed
+    
 
         
 
