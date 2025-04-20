@@ -49,6 +49,7 @@ def onAppStart(app):
     app.count = 0
 
     #astronaut variables
+    #Refer to Citation 2 in citations.txt for more details on astronaut sprites
     app.astronauts = ["src/astronaut1.png", 
                       "src/astronaut2.png", 
                       "src/astronaut1_mirrored.png",
