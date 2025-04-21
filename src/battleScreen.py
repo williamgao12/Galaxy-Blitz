@@ -38,12 +38,12 @@ def onAppStart(app):
     pil = loadPilImage(imageURL)
     app.backgroundImage = CMUImage(pil)
     app.imgW, app.imgH = pil.size
-
+    app.test = ""
     #Platforms
-    app.platforms = [Platform(True, 31, 40, 20, 5, 30, 70, 5,"lightSalmon"), 
-                     Platform(True, 21, 60, 20, 5, 20, 70, 5,"lightSalmon"),
-                     Platform(False, 70, 75, 20, 5, 0, 0, 0, "lightSalmon"),
-                     Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral")]
+    app.platforms = [Platform(True, 31, 40, 20, 3, 30, 70, 5,"lightSalmon"), 
+                     Platform(True, 21, 60, 20, 3, 20, 70, 5,"lightSalmon"),
+                     Platform(False, 70, 75, 20, 3, 0, 0, 0, "lightSalmon"),
+                     Platform(False, 0, 93, 100, 6, 0, 0, 0, "coral")]
     #move, x, y, width, height, left, right, speed
     app.stepsPerSecond = 50
     app.count = 0
@@ -61,12 +61,16 @@ def onAppStart(app):
     app.keyPressed = False
     app.dir = "right"
     app.gravity = 0.55
+    app.pWidth = conversion(3.25, screenWidth)
+    app.pHeight = conversion(6.5, screenWidth)
+    
 
 def redrawAll(app):
     drawImage(app.backgroundImage, 0, 0, width = screenWidth, height = screenHeight)
     for plat in app.platforms:
         drawRect(plat.x, plat.y, plat.width, plat.height, fill = plat.color)
-    drawImage(app.astronauts[app.spriteIndex], app.x, app.y)
+    drawImage(app.astronauts[app.spriteIndex], app.x, app.y, height = app.pHeight, width = app.pWidth)
+    #drawImage(app.test, conversion(50, screenWidth), conversion(50, screenHeight), width = conversion(8, screenWidth), height = conversion(8, screenWidth))
 
 def onKeyHold(app, key):
     app.keyPressed = True
@@ -81,7 +85,7 @@ def onKeyPress(app, key):
     if("up" in key):
         #checks if the player is standing on the ground before allowing a jumping animation
         for plat in app.platforms:
-            if(plat.isTouching(app.x, app.y, 40, 80)):
+            if(plat.isTouching(app.x, app.y, app.pWidth, app.pHeight)):
                 app.dy -=15
 
 def onKeyRelease(app, key):
@@ -117,13 +121,13 @@ def onStep(app):
     app.dy += app.gravity 
     app.y += app.dy
     for plat in app.platforms:
-        if(plat.isTouching(app.x, app.y, 40, 80)):
+        if(plat.isTouching(app.x, app.y, app.pWidth, app.pHeight)):
             #checks if the player bumps their head and modifies physics
             if(app.y+app.height > plat.y):
                 app.dy = -app.dy
             #checks if the player is on top of the platform
             if(app.y < plat.y):
-                app.y = plat.y - 80
+                app.y = plat.y - app.pHeight
                 app.dy = 0
                 app.x +=plat.speed
     

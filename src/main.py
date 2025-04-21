@@ -67,7 +67,7 @@ def onAppStart(app):
     app.saturnBaseY = app.saturnY
 
 def redrawAll(app):
-    drawImage(imageURL, app.width*0.09,app.height*0.06)
+    #drawImage(imageURL, app.width*0.09,app.height*0.06)
     #likePill = loadPill(app.EarthUrl)
     
     drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
@@ -88,9 +88,9 @@ def redrawAll(app):
 
     drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
 
-    drawImage(imageURLEarth, app.earthX, app.earthY)
+    #drawImage(imageURLEarth, app.earthX, app.earthY)
 
-    drawImage(imageURLSaturn, app.saturnX, app.saturnY )
+    #drawImage(imageURLSaturn, app.saturnX, app.saturnY )
 
 
 
