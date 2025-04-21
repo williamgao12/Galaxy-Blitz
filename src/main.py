@@ -50,7 +50,7 @@ def onAppStart(app):
     app.cy = app.height/2
 
     #Sound
-    url ="https://ia802905.us.archive.org/11/items/TetrisThemeMusic/Tetris.mp3"
+    url ="space_music.mp3"
     app.sound = Sound(url)
     app.sound.play(loop = True)
 
