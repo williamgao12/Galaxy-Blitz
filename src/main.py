@@ -65,6 +65,7 @@ def onAppStart(app):
     app.saturnBaseY = app.saturnY
 
 def redrawAll(app):
+<<<<<<< HEAD
     
     if app.screen == 'menu':
         drawImage(imageURL, app.width*0.09,app.height*0.06)
@@ -97,6 +98,34 @@ def redrawAll(app):
     #likePill = loadPill(app.EarthUrl)
     
         drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 20, align = 'center')
+=======
+    #drawImage(imageURL, app.width*0.09,app.height*0.06)
+    #likePill = loadPill(app.EarthUrl)
+    
+    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
+
+    earthBtnX = app.width * 0.21
+    earthBtnY = app.height * 0.75
+    drawRect(earthBtnX, earthBtnY, app.width * 0.125,app.height*0.0725, fill = 'gray')
+    earthLabelX = app.width * 0.27
+    earthLabelY = app.height * 0.77
+    drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
+
+    saturnBtnX = app.width * 0.64
+    saturnBtnY = app.height * 0.75
+    drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
+    saturnLabelX = app.width * 0.7
+    saturnLabelY = app.height * 0.77
+    drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
+
+    drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
+
+    #drawImage(imageURLEarth, app.earthX, app.earthY)
+
+    #drawImage(imageURLSaturn, app.saturnX, app.saturnY )
+
+
+>>>>>>> 858b712e4af2aa95dfec9c70e5387ca1cef77a26
 
 
 
