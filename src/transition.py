@@ -65,19 +65,7 @@ def redrawAll(app):
     drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 20, align = 'center')
 
 
+runApp(width=screenWidth,
+       height=screenHeight)
 
-def onMousePress(app, mouseX, mouseY):
-    if distance(mouseX,mouseY,app.width/2, app.height/2) < app.width/10:
-        pass
-
-def onStep(app):
-    app.earthY += app.earthDY
-    if abs(app.earthY - app.earthBaseY) > app.floatRange:
-        app.earthDY *= -1
-
-    # Saturn bounce
-    app.saturnY += app.saturnDY
-    if abs(app.saturnY - app.saturnBaseY) > app.floatRange:
-        app.saturnDY *= -1
-runApp(width=screenWidth, height=screenHeight)
 

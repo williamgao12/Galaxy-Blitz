@@ -32,11 +32,9 @@ root = tk.Tk()
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
-    #Variables to keep track of which screen is activated
-    app.titleScreen = False
-    app.saturnBattleScreen = True
-    app.earthBattleScreen = False
-    app.travelScreen = False
+
+    #Menu Screen
+    app.screen = 'menu'
 
     #Rectangle Size
 
@@ -67,51 +65,58 @@ def onAppStart(app):
     app.saturnBaseY = app.saturnY
 
 def redrawAll(app):
-    drawImage(imageURL, app.width*0.09,app.height*0.06)
+    
+    if app.screen == 'menu':
+        drawImage(imageURL, app.width*0.09,app.height*0.06)
+        #likePill = loadPill(app.EarthUrl)
+        
+        drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
+
+        earthBtnX = app.width * 0.21
+        earthBtnY = app.height * 0.75
+        drawRect(earthBtnX, earthBtnY, app.width * 0.125,app.height*0.0725, fill = 'gray')
+        earthLabelX = app.width * 0.27
+        earthLabelY = app.height * 0.77
+        drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
+
+        saturnBtnX = app.width * 0.64
+        saturnBtnY = app.height * 0.75
+        drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
+        saturnLabelX = app.width * 0.7
+        saturnLabelY = app.height * 0.77
+        drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
+
+        drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
+
+        drawImage(imageURLEarth, app.earthX, app.earthY)
+
+        drawImage(imageURLSaturn, app.saturnX, app.saturnY )
+
+    if app.screen == "transition":
+        drawImage(imageURL,app.width*0.09,app.height*0.06)
     #likePill = loadPill(app.EarthUrl)
     
-    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
-
-    earthBtnX = app.width * 0.21
-    earthBtnY = app.height * 0.75
-    drawRect(earthBtnX, earthBtnY, app.width * 0.125,app.height*0.0725, fill = 'gray')
-    earthLabelX = app.width * 0.27
-    earthLabelY = app.height * 0.77
-    drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
-
-    saturnBtnX = app.width * 0.64
-    saturnBtnY = app.height * 0.75
-    drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
-    saturnLabelX = app.width * 0.7
-    saturnLabelY = app.height * 0.77
-    drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
-
-    drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
-
-    drawImage(imageURLEarth, app.earthX, app.earthY)
-
-    drawImage(imageURLSaturn, app.saturnX, app.saturnY )
-
-
+        drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 20, align = 'center')
 
 
 
 
 def onMousePress(app, mouseX, mouseY):
-    earthBtnX = app.width * 0.21
-    earthBtnY = app.height * 0.85
-    if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
-        pass
+    if app.screen == 'menu':
+        earthBtnX = app.width * 0.21
+        earthBtnY = app.height * 0.75
+        if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
+            app.screen = "transition"
 
-    saturnBtnX = app.width * 0.69
-    saturnBtnY = app.height * 0.85
-    if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
-        pass
+        saturnBtnX = app.width * 0.64
+        saturnBtnY = app.height * 0.75
+        if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
+            app.screen = "transition"
 
 def onStep(app):
     # if we are in the title screen
-    if(app.titleScreen):
-        # Earth bounce
+    if app.screen == 'menu':
+            # Earth bounce
         app.earthY += app.earthDY
         if abs(app.earthY - app.earthBaseY) > app.floatRange:
             app.earthDY *= -1
@@ -120,7 +125,10 @@ def onStep(app):
         app.saturnY += app.saturnDY
         if abs(app.saturnY - app.saturnBaseY) > app.floatRange:
             app.saturnDY *= -1
-    
 
-runApp(width=screenWidth, height=screenHeight)
+runApp(
+       width=screenWidth,
+       height=screenHeight)
+
+
 
