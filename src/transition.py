@@ -1,8 +1,5 @@
 from cmu_graphics import *
-import tkinter as tk
 from PIL import Image
-import requests
-from io import BytesIO
 from urllib.request import urlopen
 
 
@@ -19,13 +16,6 @@ def distance(x0, y0, x1, y1):
 #********************************************************************************************************************************************************************************************
 #*******************************************************************************************************************************************************************************************
 
-
-# makes app the size of the screen
-root = tk.Tk()
-screenWidth = root.winfo_screenwidth()
-screenHeight = root.winfo_screenheight()
-root.destroy()
-root = tk.Tk()
 
 
 #****************************************************************** Main Drawing Code 
@@ -65,7 +55,6 @@ def redrawAll(app):
     drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 20, align = 'center')
 
 
-runApp(width=screenWidth,
-       height=screenHeight)
+
 
 

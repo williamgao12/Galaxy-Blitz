@@ -43,11 +43,16 @@ def onAppStart(app):
     pil3 = loadPilImage(imageURLSaturn)
     app.backgroundImage = CMUImage(pil)
     app.earth = CMUImage(pil2)
-    app.saturn = CMUIMAGE(pil3)
+    app.saturn = CMUImage(pil3)
     #Rectangle Size
 
     app.cx = app.width/2
     app.cy = app.height/2
+
+    #Sound
+    url ="https://ia802905.us.archive.org/11/items/TetrisThemeMusic/Tetris.mp3"
+    app.sound = Sound(url)
+    app.sound.play(loop = True)
 
     app.rectWidth = app.width * 0.83
     app.rectHeight = app.height*0.90
@@ -74,13 +79,15 @@ def onAppStart(app):
 
 
 # TRANSITION SCREEN
-    app.astronaut = "src/astronaut_spaceship.png"
-    app.astronaut2 = "src/"
+    app.astronaut2 = "src/astronaut_spaceship.png"
+    app.astronaut = "src/astronaut.png"
 
     app.pWidth = conversion(5, screenWidth)
     app.pHeight = conversion(6.5, screenWidth)
     app.y = conversion(88, screenHeight)
-    app.x = conversion(10, screenWidth)
+    app.y2 = conversion(50, screenHeight)
+    app.x = conversion(46, screenWidth)
+    app.x2 = conversion(10,screenWidth)
 
 def redrawAll(app):
     
@@ -104,7 +111,7 @@ def redrawAll(app):
         saturnLabelY = app.height * 0.77
         drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
 
-        drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
+        drawLabel(" Space Game", app.cx , app.height * 0.05, fill = 'blue', size = 30, border = 'black')
 
         drawImage(app.earth, app.earthX, app.earthY)
 
@@ -116,7 +123,7 @@ def redrawAll(app):
         drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
     #likePill = loadPill(app.EarthUrl)
     
-        drawImage(app.astronaut, app.x, app.y, height = app.pHeight, width = app.pWidth)
+        drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
         
 
 
@@ -146,6 +153,13 @@ def onStep(app):
         app.saturnY += app.saturnDY
         if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
             app.saturnDY *= -1
+
+def onKeyPress(app, keys):
+    if app.screen == "transition":
+        if "up" in keys and app.y2 >= 0:
+            app.y2 -= 30
+        elif "down" in keys and app.y2 <= 950:
+            app.y2 += 30
 
 runApp(
        width=screenWidth,

@@ -16,5 +16,11 @@ original design, and what the source is for that code.
     Source: ChatGPT 
     Motive: We wanted to create the sprites for the astronauts
     Prompt: Create astronaut sprites around 40x80 pixels for a 2d game with mirrored versions
+3. Background Screen:
+    Source: Freepix
+    Motive: To make the game look better
 
+4. Planets:
+    Source: Freepix
+    Motive: To make the game look better
 
