@@ -154,7 +154,7 @@ def onStep(app):
         if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
             app.saturnDY *= -1
 
-def onKeyPress(app, keys):
+def onKeyHold(app, keys):
     if app.screen == "transition":
         if "up" in keys and app.y2 >= 0:
             app.y2 -= 30
