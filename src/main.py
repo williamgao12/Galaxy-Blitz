@@ -4,6 +4,7 @@ from PIL import Image
 import requests
 from io import BytesIO
 from urllib.request import urlopen
+from Conversion import conversion
 
 
 def loadPilImage(url):
@@ -36,6 +37,13 @@ def onAppStart(app):
     #Menu Screen
     app.screen = 'menu'
 
+    #images
+    pil = loadPilImage(imageURL)
+    pil2 = loadPilImage(imageURLEarth)
+    pil3 = loadPilImage(imageURLSaturn)
+    app.backgroundImage = CMUImage(pil)
+    app.earth = CMUImage(pil2)
+    app.saturn = CMUIMAGE(pil3)
     #Rectangle Size
 
     app.cx = app.width/2
@@ -46,7 +54,7 @@ def onAppStart(app):
     app.buttonW = app.height * 0.15
     app.buttonH = app.height * 0.1
     app.floatRange = 15
-    app.stepsPerSecond = 2
+    app.stepsPerSecond = 10
 
     #Background Image
     pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/wmremove-transformed.jpeg")
@@ -64,14 +72,23 @@ def onAppStart(app):
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
 
+
+# TRANSITION SCREEN
+    app.astronaut = "src/astronaut_spaceship.png"
+    app.astronaut2 = "src/"
+
+    app.pWidth = conversion(5, screenWidth)
+    app.pHeight = conversion(6.5, screenWidth)
+    app.y = conversion(88, screenHeight)
+    app.x = conversion(10, screenWidth)
+
 def redrawAll(app):
-<<<<<<< HEAD
     
     if app.screen == 'menu':
-        drawImage(imageURL, app.width*0.09,app.height*0.06)
+        drawImage(app.backgroundImage,0,0, width = app.width, height = app.height)
         #likePill = loadPill(app.EarthUrl)
         
-        drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
+        drawRect(0,0, app.width, app.height, fill = None, border = 'gray', borderWidth = 65)
 
         earthBtnX = app.width * 0.21
         earthBtnY = app.height * 0.75
@@ -89,43 +106,18 @@ def redrawAll(app):
 
         drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
 
-        drawImage(imageURLEarth, app.earthX, app.earthY)
+        drawImage(app.earth, app.earthX, app.earthY)
 
-        drawImage(imageURLSaturn, app.saturnX, app.saturnY )
+        drawImage(app.saturn, app.saturnX, app.saturnY)
+
+        drawImage(app.astronaut, app.x, app.y, height = app.pHeight, width = app.pWidth)
 
     if app.screen == "transition":
-        drawImage(imageURL,app.width*0.09,app.height*0.06)
+        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
     #likePill = loadPill(app.EarthUrl)
     
-        drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 20, align = 'center')
-=======
-    #drawImage(imageURL, app.width*0.09,app.height*0.06)
-    #likePill = loadPill(app.EarthUrl)
-    
-    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
-
-    earthBtnX = app.width * 0.21
-    earthBtnY = app.height * 0.75
-    drawRect(earthBtnX, earthBtnY, app.width * 0.125,app.height*0.0725, fill = 'gray')
-    earthLabelX = app.width * 0.27
-    earthLabelY = app.height * 0.77
-    drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
-
-    saturnBtnX = app.width * 0.64
-    saturnBtnY = app.height * 0.75
-    drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
-    saturnLabelX = app.width * 0.7
-    saturnLabelY = app.height * 0.77
-    drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
-
-    drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
-
-    #drawImage(imageURLEarth, app.earthX, app.earthY)
-
-    #drawImage(imageURLSaturn, app.saturnX, app.saturnY )
-
-
->>>>>>> 858b712e4af2aa95dfec9c70e5387ca1cef77a26
+        drawImage(app.astronaut, app.x, app.y, height = app.pHeight, width = app.pWidth)
+        
 
 
 
@@ -147,12 +139,12 @@ def onStep(app):
     if app.screen == 'menu':
             # Earth bounce
         app.earthY += app.earthDY
-        if abs(app.earthY - app.earthBaseY) > app.floatRange:
+        if abs(app.earthY - app.earthBaseY) >= app.floatRange:
             app.earthDY *= -1
 
         # Saturn bounce
         app.saturnY += app.saturnDY
-        if abs(app.saturnY - app.saturnBaseY) > app.floatRange:
+        if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
             app.saturnDY *= -1
 
 runApp(
