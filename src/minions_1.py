@@ -14,8 +14,8 @@ root = tk.Tk()
 class Minions_1:
     #plat is the platform the minion will stay on
     def __init__(self, speed, damage, health, plat):
-        self.width = conversion(8, screenWidth)
-        self.height = conversion(8, screenWidth)
+        self.width = conversion(5, screenWidth)
+        self.height = conversion(6, screenWidth)
         self.damage = damage
         self.speed = speed
         self.health = health
@@ -27,18 +27,17 @@ class Minions_1:
         self.frameCount = 0
 
     def playerOnSameY(self, playerBottomLeft):
-        #checks if the player is on the same Y axis
-        return abs(playerBottomLeft - self.plat.y) < 5
+        #checks if the player is on the same Y axis +-30
+        return abs(playerBottomLeft - self.plat.y) < 30
     
     def chasePlayer(self, playerX, playerWidth):
         minionCenter = self.x + self.width / 2
         playerCenter = playerX + playerWidth / 2
-
-        if playerCenter < minionCenter:
+        if playerCenter +  playerWidth / 2 < minionCenter - self.width / 2:
             self.dir = -1
             if self.x - self.speed >= self.plat.x:
                 self.x -= self.speed
-        elif playerCenter > minionCenter:
+        elif playerCenter -playerWidth/2 > minionCenter + self.width/2:
             self.dir = 1
             if self.x + self.width + self.speed <= self.plat.x + self.plat.width:
                 self.x += self.speed
@@ -67,6 +66,15 @@ class Minions_1:
                 self.spriteIndex = (self.spriteIndex + 1) % 2
             else:
                 self.spriteIndex = (self.spriteIndex + 1) % 2 + 2
+    
+    def onLeftOfPlayer(self, playerX):
+        return abs(self.x + self.width - playerX) <= 3
+
+    def onRightOfPlayer(self, playerX, playerWidth):
+        return abs(self.x - playerX + playerWidth) <= 3
+
+
+
 
 
 

@@ -52,8 +52,8 @@ def onAppStart(app):
 
     app.minionSprite = ["src/Skeleton_Warrior_80x80.png",
                         "src/Skeleton_Warrior_80x80_Frame2.png",
-                        "src/Skeleton_Warrior_80x80_Mirrored_Frame1.png",
-                        "src/Skeleton_Warrior_80x80_Mirrored_Frame2 (1).png"]
+                        "src/Skeleton_Warrior_80x80_Mirrored_Frame1 (1).png",
+                        "src/Skeleton_Warrior_80x80_Mirrored_Frame2 (1).png",]
     app.stepsPerSecond = 50
     app.count = 0
 
@@ -63,6 +63,8 @@ def onAppStart(app):
                       "src/astronaut2.png", 
                       "src/astronaut1_mirrored.png",
                       "src/astronaut2_mirrored.png"]
+    
+    app.heart = "src/heart_80x80_transparent.png"
 
     app.spriteIndex = 0
     app.y = conversion(88, screenHeight)
@@ -71,8 +73,10 @@ def onAppStart(app):
     app.keyPressed = False
     app.dir = "right"
     app.gravity = 0.5
-    app.pWidth = conversion(3.25, screenWidth)
-    app.pHeight = conversion(6.5, screenWidth)
+    app.pWidth = conversion(4, screenWidth)
+    app.pHeight = conversion(5, screenWidth)
+    app.hSize = conversion(3, screenWidth)
+    app.health = 100
     
 
 def redrawAll(app):
@@ -82,10 +86,14 @@ def redrawAll(app):
     drawImage(app.astronauts[app.spriteIndex], app.x, app.y, height = app.pHeight, width = app.pWidth)
     for mini in app.minions:
         drawImage(app.minionSprite[mini.spriteIndex], mini.x, mini.y, height = mini.height, width = mini.width)
+    
+    for i in range(((app.health-1)//20) + 1):
+        drawImage(app.heart, app.hSize + app.hSize * i, app.hSize, width = app.hSize, height = app.hSize)
 
-
+ 
     #drawImage(app.test, conversion(50, screenWidth), conversion(50, screenHeight), width = conversion(8, screenWidth), height = conversion(8, screenWidth))
-
+def getHeartsLeft(app):
+    100 // app.hearts
 def onKeyHold(app, key):
     app.keyPressed = True
     if("left" in key):
