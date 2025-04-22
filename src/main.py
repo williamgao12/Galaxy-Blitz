@@ -30,6 +30,7 @@ screenHeight = root.winfo_screenheight()
 root.destroy()
 root = tk.Tk()
 
+#asdfasdfasdf
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
