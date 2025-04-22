@@ -4,7 +4,6 @@ from PIL import Image
 import requests
 from io import BytesIO
 from urllib.request import urlopen
-from Conversion import conversion
 
 
 def loadPilImage(url):
@@ -33,33 +32,23 @@ root = tk.Tk()
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
+    #Variables to keep track of which screen is activated
+    app.titleScreen = False
+    app.saturnBattleScreen = True
+    app.earthBattleScreen = False
+    app.travelScreen = False
 
-    #Menu Screen
-    app.screen = 'menu'
-
-    #images
-    pil = loadPilImage(imageURL)
-    pil2 = loadPilImage(imageURLEarth)
-    pil3 = loadPilImage(imageURLSaturn)
-    app.backgroundImage = CMUImage(pil)
-    app.earth = CMUImage(pil2)
-    app.saturn = CMUImage(pil3)
     #Rectangle Size
 
     app.cx = app.width/2
     app.cy = app.height/2
-
-    #Sound
-    url ="space_music.mp3"
-    app.sound = Sound(url)
-    app.sound.play(loop = True)
 
     app.rectWidth = app.width * 0.83
     app.rectHeight = app.height*0.90
     app.buttonW = app.height * 0.15
     app.buttonH = app.height * 0.1
     app.floatRange = 15
-    app.stepsPerSecond = 10
+    app.stepsPerSecond = 2
 
     #Background Image
     pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/wmremove-transformed.jpeg")
@@ -77,93 +66,61 @@ def onAppStart(app):
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
 
-
-# TRANSITION SCREEN
-    app.astronaut2 = "src/astronaut_spaceship.png"
-    app.astronaut = "src/astronaut.png"
-
-    app.pWidth = conversion(5, screenWidth)
-    app.pHeight = conversion(6.5, screenWidth)
-    app.y = conversion(88, screenHeight)
-    app.y2 = conversion(50, screenHeight)
-    app.x = conversion(47, screenWidth)
-    app.x2 = conversion(10,screenWidth)
-
 def redrawAll(app):
+    drawImage(imageURL, app.width*0.09,app.height*0.06)
+    likePill = loadPill(app.EarthUrl)
     
-    if app.screen == 'menu':
-        drawImage(app.backgroundImage,0,0, width = app.width, height = app.height)
-        #likePill = loadPill(app.EarthUrl)
-        
-        drawRect(0,0, app.width, app.height, fill = None, border = 'gray', borderWidth = 65)
+    drawRect(app.cx,app.cy, app.rectWidth, app.rectHeight, fill = None, border = 'gray', borderWidth = 65, align = 'center')
 
-        earthBtnX = app.width * 0.21
-        earthBtnY = app.height * 0.75
-        drawRect(earthBtnX, earthBtnY, app.width * 0.125,app.height*0.0725, fill = 'gray')
-        earthLabelX = app.width * 0.27
-        earthLabelY = app.height * 0.79
-        drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25, font = "orbitron", bold = True)
+    earthBtnX = app.width * 0.21
+    earthBtnY = app.height * 0.75
+    drawRect(earthBtnX, earthBtnY, app.width * 0.125,app.height*0.0725, fill = 'gray')
+    earthLabelX = app.width * 0.27
+    earthLabelY = app.height * 0.77
+    drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25)
 
-        saturnBtnX = app.width * 0.64
-        saturnBtnY = app.height * 0.75
-        drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
-        saturnLabelX = app.width * 0.7
-        saturnLabelY = app.height * 0.79
-        drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25, font = "orbitron", bold = True)
+    saturnBtnX = app.width * 0.64
+    saturnBtnY = app.height * 0.75
+    drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
+    saturnLabelX = app.width * 0.7
+    saturnLabelY = app.height * 0.77
+    drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25)
 
-        drawLabel(" Space Game", app.cx , app.height * 0.03, fill = 'blue', size = 40, border = 'black', borderWidth = 2, font = "orbitron")
+    drawLabel(" Space Game", app.cx , app.height * 0.075, fill = 'blue', size = 30, border = 'black')
 
-        drawImage(app.earth, app.earthX, app.earthY)
+    drawImage(imageURLEarth, app.earthX, app.earthY)
 
-        drawImage(app.saturn, app.saturnX, app.saturnY)
+    drawImage(imageURLSaturn, app.saturnX, app.saturnY )
 
-        drawImage(app.astronaut, app.x, app.y, height = app.pHeight, width = app.pWidth)
 
-    if app.screen == "transition":
-        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
-    #likePill = loadPill(app.EarthUrl)
-    
-        drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
-        
 
 
 
 
 def onMousePress(app, mouseX, mouseY):
-    if app.screen == 'menu':
-        earthBtnX = app.width * 0.21
-        earthBtnY = app.height * 0.75
-        if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
-            app.screen = "transition"
+    earthBtnX = app.width * 0.21
+    earthBtnY = app.height * 0.85
+    if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
+        pass
 
-        saturnBtnX = app.width * 0.64
-        saturnBtnY = app.height * 0.75
-        if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
-            app.screen = "transition"
+    saturnBtnX = app.width * 0.69
+    saturnBtnY = app.height * 0.85
+    if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
+        pass
 
 def onStep(app):
     # if we are in the title screen
-    if app.screen == 'menu':
-            # Earth bounce
+    if(app.titleScreen):
+        # Earth bounce
         app.earthY += app.earthDY
-        if abs(app.earthY - app.earthBaseY) >= app.floatRange:
+        if abs(app.earthY - app.earthBaseY) > app.floatRange:
             app.earthDY *= -1
 
         # Saturn bounce
         app.saturnY += app.saturnDY
-        if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
+        if abs(app.saturnY - app.saturnBaseY) > app.floatRange:
             app.saturnDY *= -1
+    
 
-def onKeyHold(app, keys):
-    if app.screen == "transition":
-        if "up" in keys and app.y2 >= 0:
-            app.y2 -= 30
-        elif "down" in keys and app.y2 <= 950:
-            app.y2 += 30
-
-runApp(
-       width=screenWidth,
-       height=screenHeight)
-
-
+runApp(width=screenWidth, height=screenHeight)
 
