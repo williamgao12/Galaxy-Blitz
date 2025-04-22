@@ -5,6 +5,8 @@ from PIL import Image
 import requests
 from io import BytesIO
 from urllib.request import urlopen
+import os
+import sys
 
 
 def loadPilImage(url):
@@ -95,7 +97,7 @@ def onAppStart(app):
     app.astronaut2 = "src/astronaut_spaceship.png"
     app.astronaut = "src/astronaut.png"
 
-    app.pWidth = conversion(5, screenWidth)
+    app.pWidth = conversion(6, screenWidth)
     app.pHeight = conversion(6.5, screenWidth)
     app.y = conversion(88, screenHeight)
     app.y2 = conversion(50, screenHeight)
@@ -121,6 +123,8 @@ def onAppStart(app):
     app.totalAsteroids = []
 
     app.spriteIndex = 0
+
+    app.survivalTime = 0
 
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
@@ -230,6 +234,10 @@ def onStep(app):
         if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
             app.saturnDY *= -1
     if app.screen == 'transition':
+        app.survivalTime += 1
+        if app.survivalTime >= 100:
+            os.execv(sys.executable, ['python'] + ['src/battleScreen.py'])
+
         app.spriteIndex += 1
         if app.spriteIndex >= len(app.asteroids):
             app.spriteIndex = 0
