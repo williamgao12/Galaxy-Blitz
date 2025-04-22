@@ -36,6 +36,12 @@ root = tk.Tk()
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
 
+
+    #reset sound to prevent crashing
+    if hasattr(app, 'sound'):
+        app.sound.pause()
+    if hasattr(app, 'deathSound'):
+        app.deathSound.pause()
     #Menu Screen
     app.screen = 'menu'
 
@@ -45,6 +51,9 @@ def onAppStart(app):
     file = 'space_music.mp3'
     app.sound = Sound(file)
     app.sound.play(loop = True)
+    
+    gameOver = "gameOver.mp3"
+    app.deathSound = Sound(gameOver)
 
     #images
     pil = loadPilImage(imageURL)
@@ -95,42 +104,22 @@ def onAppStart(app):
     
     #Hearts
     app.hSize = conversion(3, screenWidth)
-    app.health = 100
+    app.health = 90
     app.heart = CMUImage(Image.open("src/heart_80x80_transparent.png"))
 
-    app.asteroids = ["src/Asteroid1.png",
-                    "src/Asteroid2.png",
-                    "src/Asteroid3.png",
-                    "src/Asteroid4.png",
-                    "src/Asteroid5.png",
-                    "src/Asteroid6.png",
-                    "src/Asteroid7.png",
-                    "src/Asteroid8.png",
-                    "src/Asteroid9.png",
-                    "src/Asteroid10.png"]
+    app.asteroids = [CMUImage(Image.open("src/Asteroid1.png")),
+                    CMUImage(Image.open("src/Asteroid2.png")),
+                    CMUImage(Image.open("src/Asteroid3.png")),
+                    CMUImage(Image.open("src/Asteroid4.png")),
+                    CMUImage(Image.open("src/Asteroid5.png")),
+                    CMUImage(Image.open("src/Asteroid6.png")),
+                    CMUImage(Image.open("src/Asteroid7.png")),
+                    CMUImage(Image.open("src/Asteroid8.png")),
+                    CMUImage(Image.open("src/Asteroid9.png")),
+                    CMUImage(Image.open("src/Asteroid10.png"))
+                    ]
     app.totalAsteroids = []
 
-    for rock in range(20):
-        width = random.randint(100,300)
-        height = random.randint(100,300)
-        y = random.randint(0,app.height - height)
-
-        tries = 0
-        while True:
-            y = random.randint(0, app.height - height)
-            if not asteroidOverlapping(app, y, height) or tries > 100:
-                break
-            tries += 1
-        asteroid = {
-            'x': app.width + random.randint(0,500),
-            'y': y,
-            'width': width,
-            'height': height,
-            'speed': random.randint(15, 40),
-        }
-        app.totalAsteroids.append(asteroid)
-
-    
     app.spriteIndex = 0
 
 def asteroidOverlapping(app, newY, newHeight):
@@ -141,8 +130,26 @@ def asteroidOverlapping(app, newY, newHeight):
             return True
     return False
 
+def spawnAsteroids(app):
+    width = random.randint(50,800)
+    height = width
+    tries = 0
+    while True:
+        y = random.randint(0, app.height - height)
+        if not asteroidOverlapping(app, y, height) or tries > 100:
+            break
+        tries += 1
+    asteroid = {
+        'x': app.width + random.randint(0,500),
+        'y': y,
+        'width': width,
+        'height': height,
+        'speed': random.randint(15, 40),
+    }
+    return asteroid
+
 def getHeartsLeft(app):
-    100 // app.hearts
+    90 // app.hearts
 
 def checkCollision(x1, y1, w1, h1, x2, y2, w2 ,h2):
     return (x1 < x2 + w2 and x1 + w1 > x2 and y1 < y2 + h2 and y1 + h1 > y2)
@@ -186,10 +193,17 @@ def redrawAll(app):
         for meteor in app.activeAsteroids:
             drawImage(app.asteroids[app.spriteIndex], meteor['x'], meteor['y'], width = meteor['width'], height = meteor['height'])
         
-        for i in range(((app.health-1)//20) + 1):
+        for i in range(((app.health-1)//30) + 1):
             drawImage(app.heart, app.hSize + app.hSize * i, app.hSize, width = app.hSize, height = app.hSize)
 
-
+    if app.screen == "gameOver":
+        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
+    #likePill = loadPill(app.EarthUrl)
+    
+        drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
+        drawRect(0,0, app.width, app.height, fill = 'red', opacity = 20)
+        drawLabel("Game Over", app.cx, app.cy, size = 100, font = "orbitron", bold = True, fill = 'red', border = 'black')
+        drawLabel("Press R to Restart", app.cx, app.cy + 100, size = 50, font = "orbitron", bold = True, fill = 'red', border = 'black')
 
 def onMousePress(app, mouseX, mouseY):
     if app.screen == 'menu':
@@ -223,19 +237,24 @@ def onStep(app):
         for asteroid in app.activeAsteroids:
             asteroid['x'] -= asteroid['speed']
             if checkCollision(app.x2, app.y2, app.pWidth, app.pHeight, asteroid['x'], asteroid['y'], asteroid['width'], asteroid['height']):
-                app.health -= 20
-                if app.health < 0:
-                    app.health = 0
+                app.health -= 30
+                if app.health == 0:
+                    if app.screen != "gameOver":
+                        app.screen = "gameOver"
+                        app.sound.pause()
+                        app.deathSound.play(loop = False)
                 app.activeAsteroids.remove(asteroid)
                 break
 
 
         app.activeAsteroids = [ a for a in app.activeAsteroids if a['x'] + a['width'] > 0]
 
-        while len(app.activeAsteroids) < 20 and len(app.totalAsteroids) > 0:
-
+        while len(app.activeAsteroids) < 5:
+            if len(app.totalAsteroids) == 0:
+                for rock in range(20):
+                    app.totalAsteroids.append(spawnAsteroids(app))
+            
             nextAsteroid = app.totalAsteroids.pop(0)
-
             if not asteroidOverlapping(app, nextAsteroid['y'], nextAsteroid['height']):
                 app.activeAsteroids.append(nextAsteroid)
 
@@ -243,9 +262,21 @@ def onKeyHold(app, keys):
     if app.screen == "transition":
         if "up" in keys and app.y2 >= 0:
             app.y2 -= 30
-        elif "down" in keys and app.y2 <= 950:
+        if "down" in keys and app.y2 <= 950:
             app.y2 += 30
+        if "left" in keys and app.x2 >= 0:
+            app.x2 -= 30
+        if "right" in keys and app.x2 <= 1800:
+            app.x2 += 30
 
+def onKeyPress(app, key):
+    if app.screen == "gameOver":
+        if key == "r":
+            if hasattr(app, 'sound'):
+                app.sound.pause()
+            if hasattr(app, 'deathSound'):
+                app.deathSound.pause()
+            onAppStart(app)
 runApp(
        width=screenWidth,
        height=screenHeight)
