@@ -50,10 +50,6 @@ def onAppStart(app):
     app.cx = app.width/2
     app.cy = app.height/2
 
-    #Sound
-    url ="space_music.mp3"
-    app.sound = Sound(url)
-    app.sound.play(loop = True)
 
     app.rectWidth = app.width * 0.83
     app.rectHeight = app.height*0.90

@@ -24,3 +24,7 @@ original design, and what the source is for that code.
     Source: Freepix
     Motive: To make the game look better
 
+5. Music:
+    Source: Pixabay
+    Motive: To add to the game experience
+
