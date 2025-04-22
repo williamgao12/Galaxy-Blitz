@@ -38,33 +38,38 @@ def onAppStart(app):
     #Background Image
     pil = loadPilImage(imageURL)
     app.backgroundImage = CMUImage(pil)
+    app.heart = CMUImage(Image.open("src/heart_80x80_transparent.png"))
     app.test = ""
     #Platforms
-    app.platforms = [Platform(True, 31, 40, 30, 3, 30, 70, 5,"lightSalmon"), 
+    app.platforms = [Platform(True, 31, 30, 30, 3, 30, 70, 5,"lightSalmon"), 
                      Platform(True, 21, 60, 30, 3, 20, 70, 5,"lightSalmon"),
                      Platform(False, 70, 75, 30, 3, 0, 0, 0, "lightSalmon"),
                      Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral")]
-    #move, x, y, width, height, left, right, speed
+    #move, x, y, width, height, left, right, speed, color
 
-    app.minions = [Minions_1(3, 10, 100, app.platforms[3]),
-                   Minions_1(3, 10, 100, app.platforms[2])]
+    app.minions = [Minions_1(10, 100, app.platforms[1]),
+                   Minions_1(10, 100, app.platforms[2]),
+                   Minions_1(10, 100, app.platforms[3])]
     #speed, damage, health, plat
 
-    app.minionSprite = ["src/Skeleton_Warrior_80x80.png",
-                        "src/Skeleton_Warrior_80x80_Frame2.png",
-                        "src/Skeleton_Warrior_80x80_Mirrored_Frame1 (1).png",
-                        "src/Skeleton_Warrior_80x80_Mirrored_Frame2 (1).png",]
+    app.minionSprite = [CMUImage(Image.open("src/Skeleton_Warrior_80x80.png")),
+                        CMUImage(Image.open("src/Skeleton_Warrior_80x80_Frame2.png")),
+                        CMUImage(Image.open("src/Skeleton_Warrior_80x80_Mirrored_Frame1 (1).png")),
+                        CMUImage(Image.open("src/Skeleton_Warrior_80x80_Mirrored_Frame2 (1).png")),
+                        CMUImage(Image.open("src/skeleton_idle.png")),
+                        CMUImage(Image.open("src/skeleton_attack2.png")),
+                        CMUImage(Image.open("src/skeleton_idle_mirrored.png")),
+                        CMUImage(Image.open("src/skeleton_attack2_mirrored.png"))]
     app.stepsPerSecond = 50
     app.count = 0
 
     #astronaut variables
     #Refer to Citation 2 in citations.txt for more details on astronaut sprites
-    app.astronauts = ["src/astronaut1.png", 
-                      "src/astronaut2.png", 
-                      "src/astronaut1_mirrored.png",
-                      "src/astronaut2_mirrored.png"]
+    app.astronauts = [CMUImage(Image.open("src/astronaut1.png")), 
+                      CMUImage(Image.open("src/astronaut2.png")), 
+                      CMUImage(Image.open("src/astronaut1_mirrored.png")),
+                      CMUImage(Image.open("src/astronaut2_mirrored.png"))]
     
-    app.heart = "src/heart_80x80_transparent.png"
 
     app.spriteIndex = 0
     app.y = conversion(88, screenHeight)
@@ -155,12 +160,17 @@ def onStep(app):
                 app.x +=plat.speed
     #Minion Movement
     for mini in app.minions:
+        if mini.plat.move:
+            mini.x += mini.plat.speed
         if(mini.playerOnSameY(app.y + app.pHeight)):
             mini.chasePlayer(app.x, app.pWidth)
+            if mini.tryAttack(app.x, app.pWidth):
+                app.health -= mini.damage  # damage the player
+                app.health = max(app.health, 0)
         else:
             mini.passiveWalk()
+        mini.updateCooldown()
         mini.updateAnimation()
-
 
     
 
