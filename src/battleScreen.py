@@ -2,6 +2,7 @@ from cmu_graphics import *
 from urllib.request import urlopen
 from platform_1 import Platform
 from Conversion import conversion
+from minions_1 import Minions_1
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 import requests
@@ -37,14 +38,22 @@ def onAppStart(app):
     #Background Image
     pil = loadPilImage(imageURL)
     app.backgroundImage = CMUImage(pil)
-    app.imgW, app.imgH = pil.size
     app.test = ""
     #Platforms
-    app.platforms = [Platform(True, 31, 40, 20, 3, 30, 70, 5,"lightSalmon"), 
-                     Platform(True, 21, 60, 20, 3, 20, 70, 5,"lightSalmon"),
-                     Platform(False, 70, 75, 20, 3, 0, 0, 0, "lightSalmon"),
-                     Platform(False, 0, 93, 100, 6, 0, 0, 0, "coral")]
+    app.platforms = [Platform(True, 31, 40, 30, 3, 30, 70, 5,"lightSalmon"), 
+                     Platform(True, 21, 60, 30, 3, 20, 70, 5,"lightSalmon"),
+                     Platform(False, 70, 75, 30, 3, 0, 0, 0, "lightSalmon"),
+                     Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral")]
     #move, x, y, width, height, left, right, speed
+
+    app.minions = [Minions_1(3, 10, 100, app.platforms[3]),
+                   Minions_1(3, 10, 100, app.platforms[2])]
+    #speed, damage, health, plat
+
+    app.minionSprite = ["src/Skeleton_Warrior_80x80.png",
+                        "src/Skeleton_Warrior_80x80_Frame2.png",
+                        "src/Skeleton_Warrior_80x80_Mirrored_Frame1.png",
+                        "src/Skeleton_Warrior_80x80_Mirrored_Frame2 (1).png"]
     app.stepsPerSecond = 50
     app.count = 0
 
@@ -54,13 +63,14 @@ def onAppStart(app):
                       "src/astronaut2.png", 
                       "src/astronaut1_mirrored.png",
                       "src/astronaut2_mirrored.png"]
+
     app.spriteIndex = 0
     app.y = conversion(88, screenHeight)
     app.x = conversion(10, screenWidth)
-    app.dy = 10
+    app.dy = 1
     app.keyPressed = False
     app.dir = "right"
-    app.gravity = 0.55
+    app.gravity = 0.5
     app.pWidth = conversion(3.25, screenWidth)
     app.pHeight = conversion(6.5, screenWidth)
     
@@ -70,6 +80,10 @@ def redrawAll(app):
     for plat in app.platforms:
         drawRect(plat.x, plat.y, plat.width, plat.height, fill = plat.color)
     drawImage(app.astronauts[app.spriteIndex], app.x, app.y, height = app.pHeight, width = app.pWidth)
+    for mini in app.minions:
+        drawImage(app.minionSprite[mini.spriteIndex], mini.x, mini.y, height = mini.height, width = mini.width)
+
+
     #drawImage(app.test, conversion(50, screenWidth), conversion(50, screenHeight), width = conversion(8, screenWidth), height = conversion(8, screenWidth))
 
 def onKeyHold(app, key):
@@ -91,11 +105,13 @@ def onKeyPress(app, key):
 def onKeyRelease(app, key):
     app.keyPressed = False
 
-def movePlayer():
-    pass
-
 def onStep(app):
+    
+    app.count +=1 
 
+    # prevent lag
+    if(app.count == 36):
+        app.count = 0
     #moves the platforms
     for plat in app.platforms:
         if(plat.move):
@@ -105,8 +121,7 @@ def onStep(app):
 
 
     #creates the animation and direction of astronaut based on key Pressed
-    if(app.keyPressed):
-        app.count +=1   
+    if(app.keyPressed):  
         if(app.dir == "left"):
             if(app.count % 6 == 0):
                 app.spriteIndex = (app.spriteIndex+1) % 2 + 2
@@ -130,6 +145,15 @@ def onStep(app):
                 app.y = plat.y - app.pHeight
                 app.dy = 0
                 app.x +=plat.speed
+    #Minion Movement
+    for mini in app.minions:
+        if(mini.playerOnSameY(app.y + app.pHeight)):
+            mini.chasePlayer(app.x, app.pWidth)
+        else:
+            mini.passiveWalk()
+        mini.updateAnimation()
+
+
     
 
         
