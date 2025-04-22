@@ -12,3 +12,13 @@ mdtaylor
  - Designed and coded the main game screen
  - ...
 ------------------------------------>
+
+Charles
+ - Wrote Title screen
+ - Wrote Transition screen
+ - Background Screen & Planets
+
+ Will
+  - Wrote Battle screen
+  - Platform class
+  - Conversion File

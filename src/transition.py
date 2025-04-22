@@ -1,8 +1,5 @@
 from cmu_graphics import *
-import tkinter as tk
 from PIL import Image
-import requests
-from io import BytesIO
 from urllib.request import urlopen
 
 
@@ -19,13 +16,6 @@ def distance(x0, y0, x1, y1):
 #********************************************************************************************************************************************************************************************
 #*******************************************************************************************************************************************************************************************
 
-
-# makes app the size of the screen
-root = tk.Tk()
-screenWidth = root.winfo_screenwidth()
-screenHeight = root.winfo_screenheight()
-root.destroy()
-root = tk.Tk()
 
 
 #****************************************************************** Main Drawing Code 
@@ -66,18 +56,5 @@ def redrawAll(app):
 
 
 
-def onMousePress(app, mouseX, mouseY):
-    if distance(mouseX,mouseY,app.width/2, app.height/2) < app.width/10:
-        pass
 
-def onStep(app):
-    app.earthY += app.earthDY
-    if abs(app.earthY - app.earthBaseY) > app.floatRange:
-        app.earthDY *= -1
-
-    # Saturn bounce
-    app.saturnY += app.saturnDY
-    if abs(app.saturnY - app.saturnBaseY) > app.floatRange:
-        app.saturnDY *= -1
-runApp(width=screenWidth, height=screenHeight)
 
