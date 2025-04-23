@@ -283,22 +283,6 @@ def spawnAsteroids(app):
         'speed':  random.randint(15,40),
     }
     return asteroid
-    # width = random.randint(50,800)
-    # height = width
-    # tries = 0
-    # while True:
-    #     y = random.randint(0, app.height - height)
-    #     if not asteroidOverlapping(app, y, height) or tries > 100:
-    #         break
-    #     tries += 1
-    # asteroid = {
-    #     'x': app.width + random.randint(0,500),
-    #     'y': y,
-    #     'width': width,
-    #     'height': height,
-    #     'speed': random.randint(15, 40),
-    # }
-    # return asteroid
 
 def redrawAll(app):
 
@@ -483,6 +467,7 @@ def onStep(app):
         app.fadeScreen2 += 5
         if app.fadeScreen2 >= 100:
             app.screen = "battle"
+            app.health = 100
             app.transitioning = False
 
 
@@ -512,6 +497,9 @@ def onStepTutorial(app):
         if app.fadeScreen >= 100:
             app.screen = "transition"
 def onStepTransition(app):
+    if app.screen == "gameOver":
+        app.sound.pause()
+        app.deathSound.pause()
     if app.unFadeScreen > 0:
             app.unFadeScreen -= 5
 
@@ -522,7 +510,7 @@ def onStepTransition(app):
 
 
     app.survivalTime += 1
-    if app.survivalTime >= 100:
+    if app.survivalTime >= 200:
         app.screen = 'cutscene'
 
     app.spriteIndex += 1
@@ -535,7 +523,7 @@ def onStepTransition(app):
                             app.pHeight, asteroid['x'], asteroid['y'],
                                 asteroid['width'], asteroid['height']):
             app.health -= 30
-            if app.health == 0:
+            if app.health <= 0:
                 if app.screen != "gameOver":
                     app.screen = "gameOver"
                     app.sound.pause()
@@ -547,15 +535,15 @@ def onStepTransition(app):
     app.activeAsteroids = [ a for a in app.activeAsteroids
                             if a['x'] + a['width'] > 0]
 
-    while len(app.activeAsteroids) < 5:
-        if len(app.totalAsteroids) == 0:
-            for rock in range(20):
-                app.totalAsteroids.append(spawnAsteroids(app))
-        
-        nextAsteroid = app.totalAsteroids.pop(0)
-        if not asteroidOverlapping(app, nextAsteroid['y'],
-                                    nextAsteroid['height']):
-            app.activeAsteroids.append(nextAsteroid)
+    maxTries = 10
+    tries = 0
+    while len(app.activeAsteroids) < 5 and tries < maxTries:
+        if not app.totalAsteroids:
+            app.totalAsteroids = [spawnAsteroids(app) for _ in range(20)]
+        candidate = app.totalAsteroids.pop(0)
+        if not asteroidOverlapping(app, candidate['y'], candidate['height']):
+            app.activeAsteroids.append(candidate)
+        tries += 1
 def onStepCutscene(app):
     app.x2+= 10
     if app.planetX > app.width * 0.8:
@@ -564,8 +552,13 @@ def onStepCutscene(app):
         app.transitioning = True  
 def onStepBattle(app):
     app.count +=1 
-    if(app.health <= 0):
+    if app.health <= 0:
+        # only trigger once
+        if app.screen != "gameOver":
+            app.sound.pause()
+            app.deathSound.play(loop=False)
         app.screen = "gameOver"
+        return
     #
     #checks if player reached flag
     if(isTouching(app, app.flagX, app.flagY, 
@@ -738,10 +731,8 @@ def onKeyHold(app, keys):
 def onKeyPress(app, key):
     if app.screen == "gameOver":
         if key == "r":
-            if hasattr(app, 'sound'):
-                app.sound.pause()
-            if hasattr(app, 'deathSound'):
-                app.deathSound.pause()
+            app.sound.pause()
+            app.deathSound.pause()
             onAppStart(app)
     if app.screen == "battle":
         onKeyPressBattle(app, key)
