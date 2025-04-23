@@ -15,15 +15,6 @@ def loadPilImage(url):
     # Loads a PIL image from a url
     return Image.open(urlopen(url)) 
 
-imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/" \
-"Charles-Hu---15-112-TP/refs/h" \
-"eads/main/earth-ball-planet-isolated_2" \
-"3-2151806117-removebg-preview.png"
-imageURLSaturn = "https://raw.githubusercontent.com" \
-"/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stun" \
-"ning-3d-render-ringed-planet-celestial-body-cosmic-wonder" \
-"_191095-79308-removebg-preview.png"
-imageURL = "https://t4.ftcdn.net/jpg/02/43/75/73/360_F_243757367_gBpS6R5c8DB7pL5gw9gi9KXlzFfbdZOA.jpg"
 # Distance
 def distance(x0, y0, x1, y1):
     return ((x1-x0)**2 + (y1-y0)**2) ** 0.5
@@ -128,6 +119,14 @@ def initalizePlayerProperties(app):
     app.attack = False
     app.cooldown = 50
 def initalizeImages(app):
+    imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/" \
+    "Charles-Hu---15-112-TP/refs/h" \
+    "eads/main/earth-ball-planet-isolated_2" \
+    "3-2151806117-removebg-preview.png"
+    imageURLSaturn = "https://raw.githubusercontent.com" \
+    "/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stun" \
+    "ning-3d-render-ringed-planet-celestial-body-cosmic-wonder" \
+    "_191095-79308-removebg-preview.png"
     #images
     pil2 = loadPilImage(imageURLEarth)
     pil3 = loadPilImage(imageURLSaturn)
@@ -620,6 +619,10 @@ def updateAttackAnimation(app):
 def checkPlayerandPlatform(app):
     nearby = [plat for plat in app.platforms 
               if abs(plat.y - app.By) < 100] #see Citations for this
+    if(app.Bx <= 0 or app.Bx >= app.width):
+        app.allowedToMove = False
+    else:
+        app.allowedToMove = True
     for plat in nearby:
         if plat.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
             playerBottom = app.By + app.pBHeight
