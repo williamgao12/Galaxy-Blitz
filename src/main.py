@@ -64,6 +64,7 @@ def onAppStart(app):
     pil2 = loadPilImage(imageURLEarth)
     pil3 = loadPilImage(imageURLSaturn)
     app.backgroundImage = CMUImage(Image.open("src/backgroundImage.png"))
+    app.backgroundImage2 = CMUImage(Image.open("src/backgroundImage2.png"))
     app.earth = CMUImage(pil2)
     app.saturn = CMUImage(pil3)
 
@@ -127,9 +128,13 @@ def onAppStart(app):
     app.spriteIndex = 0
 
     app.survivalTime = 0
+    app.tutorialTime = 0
 
     app.transitioning = False
+    app.transition = False
     app.fadeScreen = 0
+    app.fadeScreen2 = 0
+    app.unFadeScreen = 100
 
     app.planetX = app.width 
     app.planetY = 0 
@@ -182,7 +187,9 @@ def redrawAll(app):
         earthLabelY = app.height * 0.79
         drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25, font = "orbitron", bold = True)
 
-        
+        saturnBtnX = app.width * 0.64
+        saturnBtnY = app.height * 0.75
+        drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
         saturnLabelX = app.width * 0.7
         saturnLabelY = app.height * 0.79
         drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25, font = "orbitron", bold = True)
@@ -195,8 +202,16 @@ def redrawAll(app):
 
         drawImage(app.astronaut, app.x, app.y, height = app.pHeight, width = app.pWidth)
 
+    if app.screen == "tutorial":
+        drawRect(0,0,app.width, app.height, fill= 'grey')
+        drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
+        drawLabel("Use the arrow keys to move",app.width * 0.7 , app.height/4, font = "orbitron", size = 60)
+
+        if app.transition == True:
+            drawRect(0,0, app.width, app.height, fill = 'black', opacity = app.fadeScreen)
+
     if app.screen == "transition":
-        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
+        drawImage(app.backgroundImage2,0,0,width = app.width,height = app.height)
     #likePill = loadPill(app.EarthUrl)
     
         drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
@@ -206,9 +221,9 @@ def redrawAll(app):
         
         for i in range(((app.health-1)//30) + 1):
             drawImage(app.heart, app.hSize + app.hSize * i, app.hSize, width = app.hSize, height = app.hSize)
-
+        drawRect(0,0,app.width, app.height, fill = 'black', opacity = app.unFadeScreen)
     if app.screen == "gameOver":
-        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
+        drawImage(app.backgroundImage2,0,0,width = app.width,height = app.height)
     #likePill = loadPill(app.EarthUrl)
     
         drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
@@ -217,12 +232,12 @@ def redrawAll(app):
         drawLabel("Press R to Restart", app.cx, app.cy + 100, size = 50, font = "orbitron", bold = True, fill = 'red', border = 'black')
 
     if app.screen == 'cutscene':
-        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
+        drawImage(app.backgroundImage2,0,0,width = app.width,height = app.height)
         drawImage(app.csPlanet, app.planetX, app.planetY, width=1000, height=1000) 
         drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
 
         if app.transitioning == True:
-            drawRect(0,0, app.width, app.height, fill = 'black', opacity = app.fadeScreen)
+            drawRect(0,0, app.width, app.height, fill = 'black', opacity = app.fadeScreen2)
 
             
 
@@ -232,13 +247,13 @@ def onMousePress(app, mouseX, mouseY):
         earthBtnY = app.height * 0.75
         if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
             app.csPlanet = app.earth
-            app.screen = "transition"
+            app.screen = "tutorial"
 
         saturnBtnX = app.width * 0.64
         saturnBtnY = app.height * 0.75
         if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
             app.csPlanet = app.saturn
-            app.screen = "transition"
+            app.screen = "tutorial"
 
 def onStep(app):
     # if we are in the title screen
@@ -252,7 +267,20 @@ def onStep(app):
         app.saturnY += app.saturnDY
         if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
             app.saturnDY *= -1
+
+    if app.screen == "tutorial":
+        app.tutorialTime += 1
+        if app.tutorialTime >= 150:
+            app.transition = True
+
+        if app.transition:
+            app.fadeScreen += 5
+            if app.fadeScreen >= 100:
+                app.screen = "transition"
+
     if app.screen == 'transition':
+        if app.unFadeScreen > 0:
+            app.unFadeScreen -= 5
         app.survivalTime += 1
         if app.survivalTime >= 100:
             app.screen = 'cutscene'
@@ -293,10 +321,20 @@ def onStep(app):
             app.transitioning = True
 
     if app.transitioning:
-        app.fadeScreen += 5
-        if app.fadeScreen >= 100:
+        app.fadeScreen2 += 5
+        if app.fadeScreen2 >= 100:
             os.execv(sys.executable, ['python'] + ['src/battleScreen.py'])
 def onKeyHold(app, keys):
+    if app.screen == "tutorial":
+        if "up" in keys and app.y2 >= 0:
+            app.y2 -= 30
+        if "down" in keys and app.y2 <= 950:
+            app.y2 += 30
+        if "left" in keys and app.x2 >= 0:
+            app.x2 -= 15
+        if "right" in keys and app.x2 <= 1800:
+            app.x2 += 30
+    
     if app.screen == "transition":
         if "up" in keys and app.y2 >= 0:
             app.y2 -= 30
