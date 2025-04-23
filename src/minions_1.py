@@ -21,7 +21,7 @@ class Minions_1:
         self.plat = plat
         self.dir = 1
         self.y = plat.y - self.height
-        self.x = plat.x + plat.width/2
+        self.x = plat.x + plat.width/random.randrange(2, 6) + plat.width/3
         self.spriteIndex = 0
         self.frameCount = 0
         self.attack = False

@@ -1,3 +1,4 @@
+import time
 from cmu_graphics import *
 from urllib.request import urlopen
 from platform_1 import Platform
@@ -41,16 +42,22 @@ def onAppStart(app):
     app.heart = CMUImage(Image.open("src/heart_80x80_transparent.png"))
     app.test = CMUImage(Image.open("src/thrust1.png").convert("RGBA"))
     #Platforms
-    app.platforms = [Platform(True, 31, 30, 30, 3, 30, 70, 5,"lightSalmon"), 
-                     Platform(True, 21, 60, 30, 3, 20, 70, 5,"lightSalmon"),
-                     Platform(False, 70, 75, 30, 3, 0, 0, 0, "lightSalmon"),
-                     Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral")]
+    app.platforms = [Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral"),
+                     Platform(True, 5, 55, 20, 3, 0, 35, 5,"lightSalmon"), 
+                     Platform(True, 40, 65, 20, 3, 40, 70, 5,"lightSalmon"),
+                     Platform(False, 75, 80, 30, 3, 0, 0, 0, "lightSalmon"),
+                     Platform(True, 35, 40, 30, 3, 30, 80, 5, "lightSalmon"),
+                     Platform(False, 80, 25, 20, 3, 0, 0, 0, "lightSalmon")]
+    
+    
     #move, x, y, width, height, left, right, speed, color
 
-    app.minions = [Minions_1(10, 100, app.platforms[1]),
-                   Minions_1(10, 100, app.platforms[2]),
-                   Minions_1(10, 100, app.platforms[3])]
-    #speed, damage, health, plat
+    app.minions = [Minions_1(15, 100, app.platforms[1]),
+                   Minions_1(10, 80, app.platforms[2]),
+                   Minions_1(10, 100, app.platforms[3]),
+                   Minions_1(10, 100, app.platforms[3]),
+                   Minions_1(15, 120, app.platforms[4])]
+    #damage, health, plat
 
     app.minionSprite = [CMUImage(Image.open("src/Skeleton_Warrior_80x80.png")),
                         CMUImage(Image.open("src/Skeleton_Warrior_80x80_Frame2.png")),
@@ -71,6 +78,14 @@ def onAppStart(app):
                       CMUImage(Image.open("src/astronaut2_mirrored.png")),
                       CMUImage(Image.open("src/thrust1.png")),
                       CMUImage(Image.open("src/thrust1_mirrored.png"))]
+
+    
+    app.explosion = [CMUImage(Image.open("src/explosion_frame_1.png")),
+                     CMUImage(Image.open("src/explosion_frame_2.png")),
+                     CMUImage(Image.open("src/explosion_frame_3.png")),
+                     CMUImage(Image.open("src/explosion_frame_4.png"))]
+
+    app.flag = CMUImage(Image.open("src/flag.png"))
     
 
     #Player Properties
@@ -81,7 +96,7 @@ def onAppStart(app):
     app.dy = 1
     app.keyPressed = False
     app.dir = "right"
-    app.gravity = 0.7
+    app.gravity = 0.4
     app.allowedToMove = True
     app.pWidth = conversion(4, screenWidth)
     app.pHeight = conversion(5, screenWidth)
@@ -91,9 +106,21 @@ def onAppStart(app):
     app.attack = False
     app.cooldown = 50
     app.allowAttack = True
-    
+    app.bossSequence = False
+    app.bossFightPhase = False
+    app.flagHeight = conversion(7, screenWidth)
+    app.flagWidth = conversion(5, screenWidth)
+    app.flagX = app.platforms[-1].x + app.platforms[-1].width/2
+    app.flagY = app.platforms[-1].y - app.flagHeight
+    app.cutsceneTimer = 0
+    app.explosionSequence = False
+    app.explosionSoundPlayed = False
+    app.explosionFrameIndex = 0
+    app.bossSpawned = False
 
+    
 def redrawAll(app):
+
     #drawBackground
     drawImage(app.backgroundImage, 0, 0, width = screenWidth, height = screenHeight)
     #drawPlatforms
@@ -112,6 +139,10 @@ def redrawAll(app):
     drawLabel("Cooldown", app.hSize * 7 + (5 * app.hSize) / 2, app.hSize * 2.5, size=20, fill="white")
     drawRect(app.hSize * 7, app.hSize * 3, int(5 * app.hSize * app.cooldown // 50+ 1), app.hSize, fill="red")
     drawRect(app.hSize *7, app.hSize *3, 50 * app.hSize/10, app.hSize, fill = None, border = "white")
+    if(not app.bossFightPhase):
+        drawImage(app.flag, app.flagX - app.flagWidth/2, app.flagY, width = app.flagWidth,height = app.flagHeight)
+#cutscene
+
     
     #drawImage(app.test, conversion(50, screenWidth), conversion(50, screenHeight), width = conversion(10, screenWidth), height = conversion(5, screenWidth))
 def onKeyHold(app, key):
@@ -135,7 +166,13 @@ def onKeyPress(app, key):
                     if abs(playerBottom - platformTop) <= 10 and app.dy == 0:
                         app.dy = -15
     if("space" in key):
-        nearbyMinions = [mini for mini in app.minions if abs(mini.y - app.y) < 100] #check Citations
+        if(not app.bossSequence):
+            nearbyMinions = [mini for mini in 
+                             app.minions if 
+                             abs(mini.y - app.y) < 100] #check Citations
+        else:
+            nearbyMinions = [app.boss]
+        #attacking
         if(app.allowAttack):
             app.attack = True
             if(app.dir == "left"):
@@ -150,9 +187,6 @@ def onKeyPress(app, key):
                     mini.health -= app.damage
             app.cooldown = 50
             
-        
-        
-
 def onKeyRelease(app, key):
     app.keyPressed = False
     if app.attack and app.spriteIndex == 5:
@@ -160,11 +194,14 @@ def onKeyRelease(app, key):
     app.attack = False
     app.pWidth = conversion(4, screenWidth)
     
-
-
 def onStep(app):
     app.count +=1 
 
+    #checks if player reached flag
+    if(isTouching(app, app.flagX, app.flagY, app.flagWidth, app.flagHeight)):
+        app.bossFightPhase = True
+
+    #code for attack cooldown
     if(app.cooldown > 0):
         app.cooldown -= 1
         app.allowAttack = False
@@ -235,13 +272,10 @@ def onStep(app):
                 app.dy = 0
         app.allowedToMove = True
 
-            #checks if the player hits the sides
-            # #checks if the player bumps their head and modifies physics
-    #Minion removal
+    #Minion removal when minion dies
     app.minions = [mini for mini in app.minions if mini.health > 0] # See citations 
 
     #Minion Movement
-    
     for mini in app.minions:
         if mini.plat.move:
             mini.x += mini.plat.speed
@@ -255,7 +289,38 @@ def onStep(app):
         mini.updateCooldown()
         mini.updateAnimation()
 
-    
+#****************After Phase 1 code*****************
 
+    if app.bossFightPhase and not app.bossSpawned:
+    # switch to boss phase ONCE
+        app.platforms = [Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral"),
+                         Platform(True, 0, 75, 20, 3, 0, 35, 5, "lightSalmon"),
+                         Platform(True, 78, 75, 20, 3, 65, 100, 5, "lightSalmon"),
+                         Platform(True, 35, 60, 20, 3, 35, 65, 5, "lightSalmon")]
+        app.minions = [Minions_1(30, 300, app.platforms[0]),
+                       Minions_1(10, 100, app.platforms[1]),
+                       Minions_1(100, 100, app.platforms[3])]
+        app.minionSprite = [CMUImage(Image.open("src/walk1.png")),
+            CMUImage(Image.open("src/walk2.png")),
+            CMUImage(Image.open("src/walk1_m.png")),
+            CMUImage(Image.open("src/walk2_m.png")),
+            CMUImage(Image.open("src/slash1.png")),
+            CMUImage(Image.open("src/slash2.png")),
+            CMUImage(Image.open("src/slash1_m.png")),
+            CMUImage(Image.open("src/slash2_m.png"))]
+        
+        app.health = 100
+        app.bossSpawned = True
+        
+#*****************************************************
+
+def isTouching(app, x, y, width, height):
+        appBottom = app.y + app.pHeight
+        otherbottom = y + height
+        appRight = app.x + app.pWidth
+        otherRight = x + width
+        if(appBottom >= y and otherbottom >= app.y and app.x <= otherRight and x <= appRight):
+            return True
+        return False
 runApp(width=screenWidth, height=screenHeight)
 
