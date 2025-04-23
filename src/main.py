@@ -106,6 +106,9 @@ def onAppStart(app):
     "-ringed-planet-celestial-body-cosmic-wonder" 
     "_191095-79308-removebg-preview.png")
     app.saturnX, app.saturnY = app.width * 0.55, app.height * 0.2
+    size = conversion(30, app.width)
+    app.sWidth, app.sHeight = size, size
+    app.eWidth, app.eHeight = size, size
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
 
@@ -228,7 +231,8 @@ def redrawAll(app):
         earthLabelX = app.width * 0.27
         earthLabelY = app.height * 0.79
         drawLabel("Press for Earth",earthLabelX,
-                   earthLabelY, size = 25, font = "orbitron", bold = True)
+                   earthLabelY, size = conversion(1.7, app.width), 
+                   font = "orbitron", bold = True)
 
         saturnBtnX = app.width * 0.64
         saturnBtnY = app.height * 0.75
@@ -237,15 +241,18 @@ def redrawAll(app):
         saturnLabelX = app.width * 0.7
         saturnLabelY = app.height * 0.79
         drawLabel("Press for Saturn",saturnLabelX,
-                   saturnLabelY,size = 25, font = "orbitron", bold = True)
+                   saturnLabelY,size = conversion(1.5, app.width),
+                     font = "orbitron", bold = True)
 
         drawLabel(" Space Game", app.cx , app.height * 0.03,
-                   fill = 'blue', size = 40, border = 'black',
-                     borderWidth = 2, font = "orbitron")
+                   fill = 'blue', size = conversion(4, app.width),
+                     border = 'black', borderWidth = 2, font = "orbitron")
 
-        drawImage(app.earth, app.earthX, app.earthY)
+        drawImage(app.earth, app.earthX, app.earthY, 
+                  width = app.eWidth, height = app.eHeight)
 
-        drawImage(app.saturn, app.saturnX, app.saturnY)
+        drawImage(app.saturn, app.saturnX, app.saturnY, 
+                  width = app.sWidth, height = app.sHeight)
 
         drawImage(app.astronaut, app.x, app.y,
                    height = app.pHeight, width = app.pWidth)
