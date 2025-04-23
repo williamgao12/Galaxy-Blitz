@@ -1,10 +1,12 @@
 from cmu_graphics import *
+import random
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 import requests
 from io import BytesIO
 from urllib.request import urlopen
-from Conversion import conversion
+import os
+import sys
 
 
 def loadPilImage(url):
@@ -22,6 +24,8 @@ def distance(x0, y0, x1, y1):
 #********************************************************************************************************************************************************************************************
 #*******************************************************************************************************************************************************************************************
 
+def conversion(percentage, fullValue):
+    return (percentage/100) * fullValue
 
 # makes app the size of the screen
 root = tk.Tk()
@@ -29,14 +33,29 @@ screenWidth = root.winfo_screenwidth()
 screenHeight = root.winfo_screenheight()
 root.destroy()
 root = tk.Tk()
-
-#asdfasdfasdf
+    
 
 #****************************************************************** Main Drawing Code 
 def onAppStart(app):
 
+
+    #reset sound to prevent crashing
+    if hasattr(app, 'sound'):
+        app.sound.pause()
+    if hasattr(app, 'deathSound'):
+        app.deathSound.pause()
     #Menu Screen
     app.screen = 'menu'
+
+    app.activeAsteroids = []
+
+    #sound
+    file = 'space_music.mp3'
+    app.sound = Sound(file)
+    app.sound.play(loop = True)
+    
+    gameOver = "gameOver.mp3"
+    app.deathSound = Sound(gameOver)
 
     #images
     pil = loadPilImage(imageURL)
@@ -49,7 +68,6 @@ def onAppStart(app):
 
     app.cx = app.width/2
     app.cy = app.height/2
-
 
     app.rectWidth = app.width * 0.83
     app.rectHeight = app.height*0.90
@@ -76,15 +94,78 @@ def onAppStart(app):
 
 
 # TRANSITION SCREEN
-    app.astronaut2 = "src/astronaut_spaceship.png"
-    app.astronaut = "src/astronaut.png"
+    app.astronaut2 = CMUImage(Image.open("src/astronaut_spaceship.png"))
+    app.astronaut = CMUImage(Image.open("src/astronaut.png"))
 
-    app.pWidth = conversion(5, screenWidth)
+    app.pWidth = conversion(6, screenWidth)
     app.pHeight = conversion(6.5, screenWidth)
     app.y = conversion(88, screenHeight)
     app.y2 = conversion(50, screenHeight)
     app.x = conversion(47, screenWidth)
     app.x2 = conversion(10,screenWidth)
+    
+    #Hearts
+    app.hSize = conversion(3, screenWidth)
+    app.health = 90
+    app.heart = CMUImage(Image.open("src/heart_80x80_transparent.png"))
+
+    app.asteroids = [CMUImage(Image.open("src/Asteroid1.png")),
+                    CMUImage(Image.open("src/Asteroid2.png")),
+                    CMUImage(Image.open("src/Asteroid3.png")),
+                    CMUImage(Image.open("src/Asteroid4.png")),
+                    CMUImage(Image.open("src/Asteroid5.png")),
+                    CMUImage(Image.open("src/Asteroid6.png")),
+                    CMUImage(Image.open("src/Asteroid7.png")),
+                    CMUImage(Image.open("src/Asteroid8.png")),
+                    CMUImage(Image.open("src/Asteroid9.png")),
+                    CMUImage(Image.open("src/Asteroid10.png"))
+                    ]
+    app.totalAsteroids = []
+
+    app.spriteIndex = 0
+
+    app.survivalTime = 0
+
+    app.transitioning = False
+    app.fadeScreen = 0
+
+    app.planetX = app.width 
+    app.planetY = 0 
+    app.planetSpeed = 5
+    app.csPlanet = None
+
+
+def asteroidOverlapping(app, newY, newHeight):
+    for asteroid in app.activeAsteroids:
+        ay = asteroid['y']
+        ah = asteroid['height']
+        if (newY < ay + ah) and (newY + newHeight > ay):
+            return True
+    return False
+
+def spawnAsteroids(app):
+    width = random.randint(50,800)
+    height = width
+    tries = 0
+    while True:
+        y = random.randint(0, app.height - height)
+        if not asteroidOverlapping(app, y, height) or tries > 100:
+            break
+        tries += 1
+    asteroid = {
+        'x': app.width + random.randint(0,500),
+        'y': y,
+        'width': width,
+        'height': height,
+        'speed': random.randint(15, 40),
+    }
+    return asteroid
+
+def getHeartsLeft(app):
+    90 // app.hearts
+
+def checkCollision(x1, y1, w1, h1, x2, y2, w2 ,h2):
+    return (x1 < x2 + w2 and x1 + w1 > x2 and y1 < y2 + h2 and y1 + h1 > y2)
 
 def redrawAll(app):
     
@@ -122,20 +203,43 @@ def redrawAll(app):
     
         drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
         
+        for meteor in app.activeAsteroids:
+            drawImage(app.asteroids[app.spriteIndex], meteor['x'], meteor['y'], width = meteor['width'], height = meteor['height'])
+        
+        for i in range(((app.health-1)//30) + 1):
+            drawImage(app.heart, app.hSize + app.hSize * i, app.hSize, width = app.hSize, height = app.hSize)
 
+    if app.screen == "gameOver":
+        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
+    #likePill = loadPill(app.EarthUrl)
+    
+        drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
+        drawRect(0,0, app.width, app.height, fill = 'red', opacity = 20)
+        drawLabel("Game Over", app.cx, app.cy, size = 100, font = "orbitron", bold = True, fill = 'red', border = 'black')
+        drawLabel("Press R to Restart", app.cx, app.cy + 100, size = 50, font = "orbitron", bold = True, fill = 'red', border = 'black')
 
+    if app.screen == 'cutscene':
+        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
+        drawImage(app.csPlanet, app.planetX, app.planetY, width=1000, height=1000) 
+        drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
 
+        if app.transitioning == True:
+            drawRect(0,0, app.width, app.height, fill = 'black', opacity = app.fadeScreen)
+
+            
 
 def onMousePress(app, mouseX, mouseY):
     if app.screen == 'menu':
         earthBtnX = app.width * 0.21
         earthBtnY = app.height * 0.75
         if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
+            app.csPlanet = app.earth
             app.screen = "transition"
 
         saturnBtnX = app.width * 0.64
         saturnBtnY = app.height * 0.75
         if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
+            app.csPlanet = app.saturn
             app.screen = "transition"
 
 def onStep(app):
@@ -150,14 +254,69 @@ def onStep(app):
         app.saturnY += app.saturnDY
         if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
             app.saturnDY *= -1
+    if app.screen == 'transition':
+        app.survivalTime += 1
+        if app.survivalTime >= 100:
+            app.screen = 'cutscene'
 
+        app.spriteIndex += 1
+        if app.spriteIndex >= len(app.asteroids):
+            app.spriteIndex = 0
+
+        for asteroid in app.activeAsteroids:
+            asteroid['x'] -= asteroid['speed']
+            if checkCollision(app.x2, app.y2, app.pWidth, app.pHeight, asteroid['x'], asteroid['y'], asteroid['width'], asteroid['height']):
+                app.health -= 30
+                if app.health == 0:
+                    if app.screen != "gameOver":
+                        app.screen = "gameOver"
+                        app.sound.pause()
+                        app.deathSound.play(loop = False)
+                app.activeAsteroids.remove(asteroid)
+                break
+
+
+        app.activeAsteroids = [ a for a in app.activeAsteroids if a['x'] + a['width'] > 0]
+
+        while len(app.activeAsteroids) < 5:
+            if len(app.totalAsteroids) == 0:
+                for rock in range(20):
+                    app.totalAsteroids.append(spawnAsteroids(app))
+            
+            nextAsteroid = app.totalAsteroids.pop(0)
+            if not asteroidOverlapping(app, nextAsteroid['y'], nextAsteroid['height']):
+                app.activeAsteroids.append(nextAsteroid)
+
+    if app.screen == 'cutscene':
+        app.x2+= 10
+        if app.planetX > app.width * 0.8:
+            app.planetX -= app.planetSpeed
+        if app.x2 > app.width:
+            app.transitioning = True
+
+    if app.transitioning:
+        app.fadeScreen += 5
+        if app.fadeScreen >= 100:
+            os.execv(sys.executable, ['python'] + ['src/battleScreen.py'])
 def onKeyHold(app, keys):
     if app.screen == "transition":
         if "up" in keys and app.y2 >= 0:
             app.y2 -= 30
-        elif "down" in keys and app.y2 <= 950:
+        if "down" in keys and app.y2 <= 950:
             app.y2 += 30
+        if "left" in keys and app.x2 >= 0:
+            app.x2 -= 15
+        if "right" in keys and app.x2 <= 1800:
+            app.x2 += 30
 
+def onKeyPress(app, key):
+    if app.screen == "gameOver":
+        if key == "r":
+            if hasattr(app, 'sound'):
+                app.sound.pause()
+            if hasattr(app, 'deathSound'):
+                app.deathSound.pause()
+            onAppStart(app)
 runApp(
        width=screenWidth,
        height=screenHeight)
