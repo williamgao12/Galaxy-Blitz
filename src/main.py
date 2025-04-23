@@ -13,7 +13,6 @@ def loadPilImage(url):
     # Loads a PIL image from a url
     return Image.open(urlopen(url)) 
 
-imageURL = "https://github.com/Dexpressoo/Charles-Hu---15-112-TP/blob/main/STScI-01EVVCR6Q459TC4BT6G5SB0H3W%20(2).jpg?raw=true"
 imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/earth-ball-planet-isolated_23-2151806117-removebg-preview.png"
 imageURLSaturn = "https://raw.githubusercontent.com/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stunning-3d-render-ringed-planet-celestial-body-cosmic-wonder_191095-79308-removebg-preview.png"
 # Distance
@@ -24,6 +23,7 @@ def distance(x0, y0, x1, y1):
 #********************************************************************************************************************************************************************************************
 #*******************************************************************************************************************************************************************************************
 
+#converting the size of shapes and objects
 def conversion(percentage, fullValue):
     return (percentage/100) * fullValue
 
@@ -44,28 +44,30 @@ def onAppStart(app):
         app.sound.pause()
     if hasattr(app, 'deathSound'):
         app.deathSound.pause()
+    
     #Menu Screen
     app.screen = 'menu'
 
+    #Number of generated asteroids
     app.activeAsteroids = []
 
     #sound
     file = 'space_music.mp3'
     app.sound = Sound(file)
     app.sound.play(loop = True)
-    
+
+    #Game over screen
     gameOver = "gameOver.mp3"
     app.deathSound = Sound(gameOver)
 
     #images
-    pil = loadPilImage(imageURL)
     pil2 = loadPilImage(imageURLEarth)
     pil3 = loadPilImage(imageURLSaturn)
-    app.backgroundImage = CMUImage(pil)
+    app.backgroundImage = CMUImage(Image.open("src/backgroundImage.png"))
     app.earth = CMUImage(pil2)
     app.saturn = CMUImage(pil3)
-    #Rectangle Size
 
+    #Rectangle Size
     app.cx = app.width/2
     app.cy = app.height/2
 
@@ -172,8 +174,6 @@ def redrawAll(app):
     if app.screen == 'menu':
         drawImage(app.backgroundImage,0,0, width = app.width, height = app.height)
         #likePill = loadPill(app.EarthUrl)
-        
-        drawRect(0,0, app.width, app.height, fill = None, border = 'gray', borderWidth = 65)
 
         earthBtnX = app.width * 0.21
         earthBtnY = app.height * 0.75
@@ -182,9 +182,7 @@ def redrawAll(app):
         earthLabelY = app.height * 0.79
         drawLabel("Press for Earth",earthLabelX, earthLabelY, size = 25, font = "orbitron", bold = True)
 
-        saturnBtnX = app.width * 0.64
-        saturnBtnY = app.height * 0.75
-        drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,app.height*0.0725, fill = 'gray')
+        
         saturnLabelX = app.width * 0.7
         saturnLabelY = app.height * 0.79
         drawLabel("Press for Saturn",saturnLabelX, saturnLabelY,size = 25, font = "orbitron", bold = True)
