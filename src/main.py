@@ -261,6 +261,7 @@ def initalizeSound(app):
 
     #Game over screen
     app.deathSound = Sound("gameOver.mp3")
+    app.hooraySound = Sound("hooray.mp3)")
     
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
