@@ -17,8 +17,19 @@ Charles
  - Wrote Title screen
  - Wrote Transition screen
  - Background Screen & Planets
+ - AI boss
+ - Implemented Sound in each phase
+ - app.screen and each screen change/transition
+ - Sizes for each image and shape drawn to change size for the screen
+ - Survival time for the transition phase
+ - The fading screen for the transition to the battle phase
+ - Spawning the Asteroids (Except the dictionary, see citations)
+ - Collision Checker with the Asteroids
+ - Everything in main.py redrawAll(app)
+ - Everything in onMousePress
 
  Will
   - Wrote Battle screen
   - Platform class
   - Conversion File
+  - Heart and lives
