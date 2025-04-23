@@ -9,6 +9,7 @@ import sys
 from io import BytesIO
 from minions_1 import Minions_1
 from platform_1 import Platform
+from boss_1 import Boss_1
 
 
 def loadPilImage(url):
@@ -103,6 +104,7 @@ def initalizeGameProperties(app):
     app.flagY = app.platforms[-1].y - app.flagHeight
     app.bossSpawned = False
     app.count = 0
+    app.boss = Boss_1(30, 300, app.platforms[0])
 def initalizePlayerProperties(app):
     app.spriteIndexB = 0
     app.By = conversion(70, app.height)
@@ -598,6 +600,8 @@ def onStepBattle(app):
     #updateBoss Screen
     if app.bossFightPhase and not app.bossSpawned:
         updateBossScreen(app)
+    if app.bossFightPhase and app.bossSpawned:
+        app.boss.updateBlock()
 
 
 def updateAttackAnimation(app):
@@ -619,10 +623,6 @@ def updateAttackAnimation(app):
 def checkPlayerandPlatform(app):
     nearby = [plat for plat in app.platforms 
               if abs(plat.y - app.By) < 100] #see Citations for this
-    if(app.Bx <= 0 or app.Bx >= app.width):
-        app.allowedToMove = False
-    else:
-        app.allowedToMove = True
     for plat in nearby:
         if plat.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
             playerBottom = app.By + app.pBHeight
@@ -748,6 +748,8 @@ def onKeyRelease(app, key):
         app.attack = False
         app.pBWidth = conversion(4, app.width)
 def onKeyPressBattle(app, key):
+    if app.bossFightPhase and app.bossSpawned:
+        app.boss.updateBlock()
     if("up" in key):
         for plat in app.platforms:
             playerBottom = app.By + app.pBHeight
@@ -760,7 +762,7 @@ def onKeyPressBattle(app, key):
                     and app.Bdy == 0):
                     app.Bdy = -15
     if("space" in key):
-        if(not app.bossSequence):
+        if(not app.bossFightPhase):
             nearbyMinions = [mini for mini in 
                             app.minions if 
                             abs(mini.y - app.By) < 100] #check Citations
@@ -777,7 +779,14 @@ def onKeyPressBattle(app, key):
             if(app.spriteIndexB == 4 or app.spriteIndexB == 5):
                 app.pBWidth = conversion(10, app.width)
             for mini in nearbyMinions:
-                if mini.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
+                if not mini.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
+                    continue
+                if mini is app.boss:
+                    if app.boss.tryBlock():
+                        print("Boss blocks your swing!")
+                    else:
+                        mini.health -= app.damage
+                else:
                     mini.health -= app.damage
             app.cooldown = 50
 

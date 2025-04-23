@@ -5,6 +5,8 @@ from Conversion import conversion
 from minions_1 import Minions_1
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
+from boss_1 import Boss_1
+from ai import bossDefends
 
 
 def loadPilImage(url):
@@ -45,9 +47,9 @@ def initalizeGameProperties(app):
     app.stepsPerSecond = 50
     app.count = 0
 def initalizePlayerProperties(app):
-    app.spriteIndex = 0
+    app.spriteIndexB = 0
     app.By = conversion(70, app.height)
-    app.x = conversion(10, app.width)
+    app.Bx = conversion(10, app.width)
     app.Bdx = 0
     app.Bdy = 1
     app.direc = "right"
@@ -64,7 +66,7 @@ def initalizePlayerProperties(app):
 def initalizeSprites(app): #refer to Citations for sprite Information
     imageURLB = ("https://t4.ftcdn.net/jpg/02/43/75/73/360_F_243757367_gB"
     "pS6R5c8DB7pL5gw9gi9KXlzFfbdZOA.jpg")
-    app.backgroundImage = CMUImage(loadPilImage(imageURLB))
+    app.backgroundImageB = CMUImage(loadPilImage(imageURLB))
     app.heart = CMUImage(Image.open("src/heart_80x80_transparent.png"))
     #Platforms
     app.platforms = [Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral"),
@@ -111,13 +113,13 @@ def initalizeSprites(app): #refer to Citations for sprite Information
 def redrawAll(app):
 
     #drawBackground
-    drawImage(app.backgroundImage, 0, 0, 
+    drawImage(app.backgroundImageB, 0, 0, 
               width = app.width, height = app.height)
     #drawPlatforms
     for plat in app.platforms:
         drawRect(plat.x, plat.y, plat.width, plat.height, fill = plat.color)
     #drawMinions
-    drawImage(app.astronauts[app.spriteIndex], app.x, 
+    drawImage(app.astronauts[app.spriteIndexB], app.Bx, 
               app.By, height = app.pBHeight, width = app.pBWidth)
     for mini in app.minions:
         drawImage(app.minionSprite[mini.spriteIndex], mini.x, 
@@ -146,10 +148,10 @@ def onKeyHold(app, key):
     app.keyPressed = True
     if(app.allowedToMove):
         if("left" in key):
-            app.x -=7
+            app.Bx -=7
             app.direc = "left"
         if("right" in key):
-            app.x +=7
+            app.Bx +=7
             app.direc = "right"
 
 def onKeyPress(app, key):
@@ -159,7 +161,7 @@ def onKeyPress(app, key):
             platformTop = plat.y
 
             # Check if touching platform and standing on top
-            if (plat.isTouching(app.x, app.By,
+            if (plat.isTouching(app.Bx, app.By,
                                     app.pBWidth, app.pBHeight)):
                 if (abs(playerBottom - platformTop) <= 10 
                     and app.Bdy == 0):
@@ -175,21 +177,29 @@ def onKeyPress(app, key):
         if(app.allowAttack):
             app.attack = True
             if(app.direc == "left"):
-                app.spriteIndex = 5
-                app.x -= conversion(6, app.width)
+                app.spriteIndexB = 5
+                app.Bx -= conversion(6, app.width)
             elif(app.direc == "right"):
-                app.spriteIndex = 4
-            if(app.spriteIndex == 4 or app.spriteIndex == 5):
+                app.spriteIndexB = 4
+            if(app.spriteIndexB == 4 or app.spriteIndexB == 5):
                 app.pBWidth = conversion(10, app.width)
             for mini in nearbyMinions:
-                if mini.isTouching(app.x, app.By, app.pBWidth, app.pBHeight):
+                if not mini.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
+                    continue
+                if mini is app.boss:
+                    # bossDefends comes from your AI module
+                    if bossDefends(app):
+                        print("Boss blocks your swing!")
+                    else:
+                        mini.health -= app.damage
+                else:
                     mini.health -= app.damage
             app.cooldown = 50
             
 def onKeyRelease(app, key):
     app.keyPressed = False
-    if app.attack and app.spriteIndex == 5:
-        app.x += conversion(6, app.width)
+    if app.attack and app.spriteIndexB == 5:
+        app.Bx += conversion(6, app.width)
     app.attack = False
     app.pBWidth = conversion(4, app.width)
     
@@ -234,26 +244,29 @@ def onStep(app):
     #Minion Movement
     updateMinionAnimation(app)
     #updateBoss Screen
+    updateBossAI(app)
     if app.bossFightPhase and not app.bossSpawned:
+        if app.bossFightPhase and app.bossSpawned:
+            updateBossAI(app)
         updateBossScreen(app)
 
 def checkPlayerandPlatform(app):
     nearby = [plat for plat in app.platforms 
               if abs(plat.y - app.By) < 100] #see Citations for this
     for plat in nearby:
-        if plat.isTouching(app.x, app.By, app.pBWidth, app.pBHeight):
+        if plat.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
             playerBottom = app.By + app.pBHeight
             playerTop = app.By
             platformTop = plat.y
             platformBottom = plat.y + plat.height
-            playerRight = app.x + app.pBWidth
-            playerLeft = app.x
+            playerRight = app.Bx + app.pBWidth
+            playerLeft = app.Bx
             platLeft = plat.x
             platRight = plat.x + plat.width
 
             # LANDING on top of platform
             if abs(playerRight - platLeft) < 15:
-                app.x = plat.x - app.pBWidth
+                app.Bx = plat.x - app.pBWidth
                 app.allowedToMove = False
 
             elif (0 <= (playerBottom - platformTop) 
@@ -261,10 +274,10 @@ def checkPlayerandPlatform(app):
                 app.By = plat.y - app.pBHeight
                 app.Bdy = 0
                 app.allowedToMove = True
-                app.x += plat.speed  # move with platform
+                app.Bx += plat.speed  # move with platform
             # Hitting right side of platform
             elif abs(platRight - playerLeft) < 15:
-                app.x = plat.x + plat.width
+                app.Bx = plat.x + plat.width
                 app.allowedToMove = False
 
             # Hitting head on underside of platform
@@ -278,29 +291,55 @@ def updateMinionAnimation(app):
         if mini.plat.move:
             mini.x += mini.plat.speed
         if(mini.playerOnSameY(app.By + app.pBHeight)):
-            mini.chasePlayer(app.x, app.pBWidth)
-            if (mini.tryAttack(app.x, app.pBWidth) and not app.attack):
+            mini.chasePlayer(app.Bx, app.pBWidth)
+            if (mini.tryAttack(app.Bx, app.pBWidth) and not app.attack):
                 app.health -= mini.damage  # damage the player
                 app.health = max(app.health, 0)
         else:
             mini.passiveWalk()
         mini.updateCooldown()
         mini.updateAnimation()
+def updateBossAI(app):
+    boss = app.boss
+    speed = 5
+    attackRange = conversion(6, app.width)
 
+    # 1) move toward player center
+    playerCenter = app.Bx + app.pBWidth/2
+    bossCenter   = boss.x + boss.width/2
+    if bossCenter < playerCenter:
+        boss.x = min(boss.x + speed, boss.plat.x + boss.plat.width - boss.width)
+    else:
+        boss.x = max(boss.x - speed, boss.plat.x)
+
+    # 2) melee if within range & cooldown ready
+    if abs(bossCenter - playerCenter) < attackRange:
+        if boss.attackCooldown == 0:
+            app.health = max(0, app.health - boss.damage)
+            boss.attackCooldown = 30  # frames until next boss swing
+
+    # 3) tick boss cooldown & animation flag
+    if boss.attackCooldown > 0:
+        boss.attackCooldown -= 1
+        boss.attack = True
+    else:
+        boss.attack = False
+
+    boss.updateAnimation()
 def updateAttackAnimation(app):
     if(not app.attack):
         if(app.keyPressed):  
             if(app.direc == "left"):
                 if(app.count % 6 == 0):
-                    app.spriteIndex = (app.spriteIndex+1) % 2 + 2
+                    app.spriteIndexB = (app.spriteIndexB+1) % 2 + 2
             elif(app.direc == "right"):
                 if(app.count % 6 == 0):
-                    app.spriteIndex = (app.spriteIndex+1) % 2 
+                    app.spriteIndexB = (app.spriteIndexB+1) % 2 
         else:
             if(app.direc == "right"):
-                app.spriteIndex = 0
+                app.spriteIndexB = 0
             else:
-                app.spriteIndex = 2
+                app.spriteIndexB = 2
     app.Bdy += app.gravity 
     app.By += app.Bdy
 
@@ -314,8 +353,7 @@ def updateBossScreen(app):
                                 100, 5, "lightSalmon"),
                         Platform(True, 35, 60, 20, 3, 35, 65, 5, 
                                 "lightSalmon")]
-    app.minions = [Minions_1(30, 300, app.platforms[0]),
-                    Minions_1(10, 100, app.platforms[1]),
+    app.minions = [Minions_1(10, 100, app.platforms[1]),
                     Minions_1(10, 100, app.platforms[3])]
     app.minionSprite = [CMUImage(Image.open("src/walk1.png")),
         CMUImage(Image.open("src/walk2.png")),
@@ -326,6 +364,7 @@ def updateBossScreen(app):
         CMUImage(Image.open("src/slash1_m.png")),
         CMUImage(Image.open("src/slash2_m.png"))]
     
+    app.boss = Boss_1(30, 300, app.platforms[0])
     app.health = 100
     app.bossSpawned = True
         
@@ -334,10 +373,10 @@ def updateBossScreen(app):
 def isTouching(app, x, y, width, height):
     appBottom = app.By + app.pBHeight
     otherbottom = y + height
-    appRight = app.x + app.pBWidth
+    appRight = app.Bx + app.pBWidth
     otherRight = x + width
     if(appBottom >= y and otherbottom >= app.By 
-        and app.x <= otherRight and x <= appRight):
+        and app.Bx <= otherRight and x <= appRight):
         return True
     return False
 
