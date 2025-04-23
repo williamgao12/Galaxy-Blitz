@@ -100,12 +100,18 @@ def onAppStart(app):
     app.astronaut2 = CMUImage(Image.open("src/astronaut_spaceship.png"))
     app.astronaut = CMUImage(Image.open("src/astronaut.png"))
 
+    app.arrow = CMUImage(Image.open("src/noArrow.png"))
+
     app.pWidth = conversion(6, screenWidth)
     app.pHeight = conversion(6.5, screenWidth)
     app.y = conversion(88, screenHeight)
     app.y2 = conversion(50, screenHeight)
-    app.x = conversion(47, screenWidth)
+    app.x = conversion(46, screenWidth)
     app.x2 = conversion(10,screenWidth)
+
+    app.vx = 0
+    app.vy = 0
+    app.speed = 15
     
     #Hearts
     app.hSize = conversion(3, screenWidth)
@@ -140,6 +146,10 @@ def onAppStart(app):
     app.planetY = 0 
     app.planetSpeed = 5
     app.csPlanet = None
+
+    app.arrowL = app.width * 0.7 
+    app.arrowT = app.height/3
+    app.arrowD = None
 
 
 def asteroidOverlapping(app, newY, newHeight):
@@ -205,7 +215,9 @@ def redrawAll(app):
     if app.screen == "tutorial":
         drawRect(0,0,app.width, app.height, fill= 'grey')
         drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
+        drawRect(app.width * 0.45 , app.height * 0.2, app.width * 0.5, app.height * 0.35, fill = "lightGray")
         drawLabel("Use the arrow keys to move",app.width * 0.7 , app.height/4, font = "orbitron", size = 60)
+        drawImage(app.arrow, app.arrowL, app.arrowT, width = app.width/10, height = app.height/6 )
 
         if app.transition == True:
             drawRect(0,0, app.width, app.height, fill = 'black', opacity = app.fadeScreen)
@@ -270,7 +282,7 @@ def onStep(app):
 
     if app.screen == "tutorial":
         app.tutorialTime += 1
-        if app.tutorialTime >= 150:
+        if app.tutorialTime >= 50:
             app.transition = True
 
         if app.transition:
@@ -281,8 +293,15 @@ def onStep(app):
     if app.screen == 'transition':
         if app.unFadeScreen > 0:
             app.unFadeScreen -= 5
+
+        app.x2 += app.vx
+        app.y2 += app.vy
+        app.x2 = max(0, min(app.x2, app.width - app.pWidth))
+        app.y2 = max(0, min(app.y2, app.height - app.pHeight))
+
+
         app.survivalTime += 1
-        if app.survivalTime >= 100:
+        if app.survivalTime >= 350:
             app.screen = 'cutscene'
 
         app.spriteIndex += 1
@@ -327,23 +346,34 @@ def onStep(app):
 def onKeyHold(app, keys):
     if app.screen == "tutorial":
         if "up" in keys and app.y2 >= 0:
+            app.arrow = CMUImage(Image.open("src/upArrow.png"))
+            app.arrowD = 'up'
             app.y2 -= 30
         if "down" in keys and app.y2 <= 950:
-            app.y2 += 30
+            app.arrow = CMUImage(Image.open("src/downArrow.png"))
+            app.arrowD = 'down'
+            app.y2 += 30 
         if "left" in keys and app.x2 >= 0:
+            app.arrow = CMUImage(Image.open("src/leftArrow.png"))
+            app.arrowD = 'left'
             app.x2 -= 15
         if "right" in keys and app.x2 <= 1800:
+            app.arrow = CMUImage(Image.open("src/rightArrow.png"))
+            app.arrowD = 'right'
             app.x2 += 30
+        if len(keys) == 0 and app.arrowD != None:
+            app.arrow = CMUImage(Image.open("src/noArrow.png"))
+            app.arrowD = None
     
     if app.screen == "transition":
         if "up" in keys and app.y2 >= 0:
-            app.y2 -= 30
+            app.vy = -app.speed
         if "down" in keys and app.y2 <= 950:
-            app.y2 += 30
+            app.vy = app.speed
         if "left" in keys and app.x2 >= 0:
-            app.x2 -= 15
+            app.vx = -app.speed
         if "right" in keys and app.x2 <= 1800:
-            app.x2 += 30
+            app.vx = app.speed
 
 def onKeyPress(app, key):
     if app.screen == "gameOver":
