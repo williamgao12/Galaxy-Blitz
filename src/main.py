@@ -504,6 +504,11 @@ def onStep(app):
                 if (mini.tryAttack(app.xB, app.pWidth) and not app.attack):
                     app.health -= mini.damage  # damage the player
                     app.health = max(app.health, 0)
+                    if app.health == 0:
+                        if app.screen != "gameOver":
+                            app.screen = "gameOver"
+                            app.sound.pause()
+                            app.deathSound.play(loop = False)
             else:
                 mini.passiveWalk()
             mini.updateCooldown()
