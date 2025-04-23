@@ -13,9 +13,9 @@ root = tk.Tk()
 
 class Minions_1:
     #plat is the platform the minion will stay on
-    def __init__(self, width, height, damage, health, plat):
-        self.width = conversion(width, screenWidth)
-        self.height = conversion(height, screenWidth)
+    def __init__(self, damage, health, plat):
+        self.width = conversion(5, screenWidth)
+        self.height = conversion(6, screenWidth)
         self.damage = damage
         self.health = health
         self.plat = plat
