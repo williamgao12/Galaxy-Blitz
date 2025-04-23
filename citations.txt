@@ -28,3 +28,18 @@ original design, and what the source is for that code.
     Source: Pixabay
     Motive: To add to the game experience
 
+6. Asteroid:
+    Source: Reddit (u/thekokoricky)
+    Motive: To add obstacles to the transition phase
+7. Switching sound without lagging:
+    Source: ChatGPT
+    Motive: Finding out a way to switch the music from the game music to the death music
+    Prompt: Why doesn't the music change during the deathscreen, and why does the original music still play?
+8. Asteroid Overlapping Function:
+    Source: ChatGPT
+    Motive: To prevent spawning two asteroids that overlap each other
+    Prompt: How do I make sure that the spawned asteroids won't spawn on or touch each other?
+9. Spawning Asteroids(Dictionary):
+    Source: ChatGPT
+    Motive: I couldn't find a way to spawn the asteroids randomly with random size, and asked ChatGPT what the best way to have them be set randomly would be
+    Prompt: Is there a way to spawn the asteroids with random size and at a random position with a maximum of 5 on screen at once?
