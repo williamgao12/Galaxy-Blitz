@@ -94,8 +94,8 @@ def onAppStart(app):
 
 
 # TRANSITION SCREEN
-    app.astronaut2 = "src/astronaut_spaceship.png"
-    app.astronaut = "src/astronaut.png"
+    app.astronaut2 = CMUImage(Image.open("src/astronaut_spaceship.png"))
+    app.astronaut = CMUImage(Image.open("src/astronaut.png"))
 
     app.pWidth = conversion(6, screenWidth)
     app.pHeight = conversion(6.5, screenWidth)
@@ -125,6 +125,15 @@ def onAppStart(app):
     app.spriteIndex = 0
 
     app.survivalTime = 0
+
+    app.transitioning = False
+    app.fadeScreen = 0
+
+    app.planetX = app.width 
+    app.planetY = 0 
+    app.planetSpeed = 5
+    app.csPlanet = None
+
 
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
@@ -209,16 +218,28 @@ def redrawAll(app):
         drawLabel("Game Over", app.cx, app.cy, size = 100, font = "orbitron", bold = True, fill = 'red', border = 'black')
         drawLabel("Press R to Restart", app.cx, app.cy + 100, size = 50, font = "orbitron", bold = True, fill = 'red', border = 'black')
 
+    if app.screen == 'cutscene':
+        drawImage(app.backgroundImage,0,0,width = app.width,height = app.height)
+        drawImage(app.csPlanet, app.planetX, app.planetY, width=1000, height=1000) 
+        drawImage(app.astronaut2, app.x2, app.y2, height = app.pHeight, width = app.pWidth)
+
+        if app.transitioning == True:
+            drawRect(0,0, app.width, app.height, fill = 'black', opacity = app.fadeScreen)
+
+            
+
 def onMousePress(app, mouseX, mouseY):
     if app.screen == 'menu':
         earthBtnX = app.width * 0.21
         earthBtnY = app.height * 0.75
         if (mouseX > earthBtnX and mouseX < (earthBtnX+ app.width * 0.128125) and mouseY > earthBtnY and mouseY < (earthBtnY+app.height*0.0725)):
+            app.csPlanet = app.earth
             app.screen = "transition"
 
         saturnBtnX = app.width * 0.64
         saturnBtnY = app.height * 0.75
         if (mouseX > saturnBtnX and mouseX < (saturnBtnX+app.width * 0.128125) and mouseY > saturnBtnY and mouseY < (saturnBtnY+app.height*0.0725)):
+            app.csPlanet = app.saturn
             app.screen = "transition"
 
 def onStep(app):
@@ -236,7 +257,7 @@ def onStep(app):
     if app.screen == 'transition':
         app.survivalTime += 1
         if app.survivalTime >= 100:
-            os.execv(sys.executable, ['python'] + ['src/battleScreen.py'])
+            app.screen = 'cutscene'
 
         app.spriteIndex += 1
         if app.spriteIndex >= len(app.asteroids):
@@ -266,6 +287,17 @@ def onStep(app):
             if not asteroidOverlapping(app, nextAsteroid['y'], nextAsteroid['height']):
                 app.activeAsteroids.append(nextAsteroid)
 
+    if app.screen == 'cutscene':
+        app.x2+= 10
+        if app.planetX > app.width * 0.8:
+            app.planetX -= app.planetSpeed
+        if app.x2 > app.width:
+            app.transitioning = True
+
+    if app.transitioning:
+        app.fadeScreen += 5
+        if app.fadeScreen >= 100:
+            os.execv(sys.executable, ['python'] + ['src/battleScreen.py'])
 def onKeyHold(app, keys):
     if app.screen == "transition":
         if "up" in keys and app.y2 >= 0:
@@ -273,7 +305,7 @@ def onKeyHold(app, keys):
         if "down" in keys and app.y2 <= 950:
             app.y2 += 30
         if "left" in keys and app.x2 >= 0:
-            app.x2 -= 30
+            app.x2 -= 15
         if "right" in keys and app.x2 <= 1800:
             app.x2 += 30
 
