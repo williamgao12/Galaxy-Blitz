@@ -103,7 +103,14 @@ class Minions_1:
         else:
             self.attack = False
 
-
+    def isTouching(self, x, y, width, height):
+        selfBottom = self.y + self.height
+        otherbottom = y + height
+        selfRight = self.x + self.width
+        otherRight = x + width
+        if(selfBottom >= y and otherbottom >= self.y and self.x <= otherRight and x <= selfRight):
+            return True
+        return False
 
 
 

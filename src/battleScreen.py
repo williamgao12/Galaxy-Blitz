@@ -39,7 +39,7 @@ def onAppStart(app):
     pil = loadPilImage(imageURL)
     app.backgroundImage = CMUImage(pil)
     app.heart = CMUImage(Image.open("src/heart_80x80_transparent.png"))
-    app.test = ""
+    app.test = CMUImage(Image.open("src/thrust1.png").convert("RGBA"))
     #Platforms
     app.platforms = [Platform(True, 31, 30, 30, 3, 30, 70, 5,"lightSalmon"), 
                      Platform(True, 21, 60, 30, 3, 20, 70, 5,"lightSalmon"),
@@ -68,63 +68,114 @@ def onAppStart(app):
     app.astronauts = [CMUImage(Image.open("src/astronaut1.png")), 
                       CMUImage(Image.open("src/astronaut2.png")), 
                       CMUImage(Image.open("src/astronaut1_mirrored.png")),
-                      CMUImage(Image.open("src/astronaut2_mirrored.png"))]
+                      CMUImage(Image.open("src/astronaut2_mirrored.png")),
+                      CMUImage(Image.open("src/thrust1.png")),
+                      CMUImage(Image.open("src/thrust1_mirrored.png"))]
     
 
+    #Player Properties
     app.spriteIndex = 0
-    app.y = conversion(88, screenHeight)
+    app.y = conversion(70, screenHeight)
     app.x = conversion(10, screenWidth)
+    app.dx = 0
     app.dy = 1
     app.keyPressed = False
     app.dir = "right"
-    app.gravity = 0.5
+    app.gravity = 0.7
+    app.allowedToMove = True
     app.pWidth = conversion(4, screenWidth)
     app.pHeight = conversion(5, screenWidth)
     app.hSize = conversion(3, screenWidth)
     app.health = 100
+    app.damage = 40
+    app.attack = False
+    app.cooldown = 50
+    app.allowAttack = True
     
 
 def redrawAll(app):
+    #drawBackground
     drawImage(app.backgroundImage, 0, 0, width = screenWidth, height = screenHeight)
+    #drawPlatforms
     for plat in app.platforms:
         drawRect(plat.x, plat.y, plat.width, plat.height, fill = plat.color)
+    #drawMinions
     drawImage(app.astronauts[app.spriteIndex], app.x, app.y, height = app.pHeight, width = app.pWidth)
     for mini in app.minions:
         drawImage(app.minionSprite[mini.spriteIndex], mini.x, mini.y, height = mini.height, width = mini.width)
-    
+        drawRect(mini.x , mini.y, max(1, mini.health//2),conversion(0.5, screenHeight), fill = "green")
+    #drawHearts
     for i in range(((app.health-1)//20) + 1):
-        drawImage(app.heart, app.hSize + app.hSize * i, app.hSize, width = app.hSize, height = app.hSize)
-
- 
-    #drawImage(app.test, conversion(50, screenWidth), conversion(50, screenHeight), width = conversion(8, screenWidth), height = conversion(8, screenWidth))
-def getHeartsLeft(app):
-    100 // app.hearts
+        drawImage(app.heart, app.hSize + app.hSize * i, app.hSize *3, width = app.hSize, height = app.hSize)
+    drawLabel("Health", app.hSize * 3.5, app.hSize * 2.5, size=20, fill="white")
+    #drawCooldownBar
+    drawLabel("Cooldown", app.hSize * 7 + (5 * app.hSize) / 2, app.hSize * 2.5, size=20, fill="white")
+    drawRect(app.hSize * 7, app.hSize * 3, int(5 * app.hSize * app.cooldown // 50+ 1), app.hSize, fill="red")
+    drawRect(app.hSize *7, app.hSize *3, 50 * app.hSize/10, app.hSize, fill = None, border = "white")
+    
+    #drawImage(app.test, conversion(50, screenWidth), conversion(50, screenHeight), width = conversion(10, screenWidth), height = conversion(5, screenWidth))
 def onKeyHold(app, key):
     app.keyPressed = True
-    if("left" in key):
-        app.x -=7
-        app.dir = "left"
-    if("right" in key):
-        app.x +=7
-        app.dir = "right"
+    if(app.allowedToMove):
+        if("left" in key):
+            app.x -=7
+            app.dir = "left"
+        if("right" in key):
+            app.x +=7
+            app.dir = "right"
 
 def onKeyPress(app, key):
     if("up" in key):
-        #checks if the player is standing on the ground before allowing a jumping animation
         for plat in app.platforms:
-            if(plat.isTouching(app.x, app.y, app.pWidth, app.pHeight)):
-                app.dy -=15
+                playerBottom = app.y + app.pHeight
+                platformTop = plat.y
+
+                # Check if touching platform and standing on top
+                if plat.isTouching(app.x, app.y, app.pWidth, app.pHeight):
+                    if abs(playerBottom - platformTop) <= 10 and app.dy == 0:
+                        app.dy = -15
+    if("space" in key):
+        nearbyMinions = [mini for mini in app.minions if abs(mini.y - app.y) < 100] #check Citations
+        if(app.allowAttack):
+            app.attack = True
+            if(app.dir == "left"):
+                app.spriteIndex = 5
+                app.x -= conversion(6, screenWidth)
+            elif(app.dir == "right"):
+                app.spriteIndex = 4
+            if(app.spriteIndex == 4 or app.spriteIndex == 5):
+                app.pWidth = conversion(10, screenWidth)
+            for mini in nearbyMinions:
+                if mini.isTouching(app.x, app.y, app.pWidth, app.pHeight):
+                    mini.health -= app.damage
+            app.cooldown = 50
+            
+        
+        
 
 def onKeyRelease(app, key):
     app.keyPressed = False
+    if app.attack and app.spriteIndex == 5:
+        app.x += conversion(6, screenWidth)
+    app.attack = False
+    app.pWidth = conversion(4, screenWidth)
+    
+
 
 def onStep(app):
-    
     app.count +=1 
 
+    if(app.cooldown > 0):
+        app.cooldown -= 1
+        app.allowAttack = False
+    elif(app.cooldown == 0):
+        app.allowAttack = True
+    
     # prevent lag
     if(app.count == 36):
         app.count = 0
+
+     
     #moves the platforms
     for plat in app.platforms:
         if(plat.move):
@@ -134,47 +185,75 @@ def onStep(app):
 
 
     #creates the animation and direction of astronaut based on key Pressed
-    if(app.keyPressed):  
-        if(app.dir == "left"):
-            if(app.count % 6 == 0):
-                app.spriteIndex = (app.spriteIndex+1) % 2 + 2
+    if(not app.attack):
+        if(app.keyPressed):  
+            if(app.dir == "left"):
+                if(app.count % 6 == 0):
+                    app.spriteIndex = (app.spriteIndex+1) % 2 + 2
+            elif(app.dir == "right"):
+                if(app.count % 6 == 0):
+                    app.spriteIndex = (app.spriteIndex+1) % 2 
         else:
-            if(app.count % 6 == 0):
-                app.spriteIndex = (app.spriteIndex+1) % 2
-    else:
-        if(app.dir == "right"):
-            app.spriteIndex = 0
-        else:
-            app.spriteIndex = 2
+            if(app.dir == "right"):
+                app.spriteIndex = 0
+            else:
+                app.spriteIndex = 2
     app.dy += app.gravity 
     app.y += app.dy
-    for plat in app.platforms:
-        if(plat.isTouching(app.x, app.y, app.pWidth, app.pHeight)):
-            #checks if the player bumps their head and modifies physics
-            if(app.y+app.height > plat.y):
-                app.dy = -app.dy
-            #checks if the player is on top of the platform
-            if(app.y < plat.y):
+
+    #checks for player and platform interactions
+    nearby = [plat for plat in app.platforms if abs(plat.y - app.y) < 100] #see Citations for this
+    for plat in nearby:
+        if plat.isTouching(app.x, app.y, app.pWidth, app.pHeight):
+            playerBottom = app.y + app.pHeight
+            playerTop = app.y
+            platformTop = plat.y
+            platformBottom = plat.y + plat.height
+            playerRight = app.x + app.pWidth
+            playerLeft = app.x
+            platLeft = plat.x
+            platRight = plat.x + plat.width
+
+            # LANDING on top of platform
+            if abs(playerRight - platLeft) < 15:
+                app.x = plat.x - app.pWidth
+                app.allowedToMove = False
+
+            elif 0 <= (playerBottom - platformTop) <= max(app.dy, 15) and app.dy >= 0:
                 app.y = plat.y - app.pHeight
                 app.dy = 0
-                app.x +=plat.speed
+                app.allowedToMove = True
+                app.x += plat.speed  # move with platform
+            # Hitting right side of platform
+            elif abs(platRight - playerLeft) < 15:
+                app.x = plat.x + plat.width
+                app.allowedToMove = False
+
+            # Hitting head on underside of platform
+            elif abs(playerTop - platformBottom) < 15:
+                app.y = platformBottom
+                app.dy = 0
+        app.allowedToMove = True
+
+            #checks if the player hits the sides
+            # #checks if the player bumps their head and modifies physics
+    #Minion removal
+    app.minions = [mini for mini in app.minions if mini.health > 0] # See citations 
+
     #Minion Movement
+    
     for mini in app.minions:
         if mini.plat.move:
             mini.x += mini.plat.speed
         if(mini.playerOnSameY(app.y + app.pHeight)):
             mini.chasePlayer(app.x, app.pWidth)
-            if mini.tryAttack(app.x, app.pWidth):
+            if (mini.tryAttack(app.x, app.pWidth) and not app.attack):
                 app.health -= mini.damage  # damage the player
                 app.health = max(app.health, 0)
         else:
             mini.passiveWalk()
         mini.updateCooldown()
         mini.updateAnimation()
-
-    
-
-        
 
     
 
