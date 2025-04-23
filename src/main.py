@@ -16,6 +16,15 @@ def loadPilImage(url):
     # Loads a PIL image from a url
     return Image.open(urlopen(url)) 
 
+imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/" \
+"Charles-Hu---15-112-TP/refs/h" \
+"eads/main/earth-ball-planet-isolated_2" \
+"3-2151806117-removebg-preview.png"
+imageURLSaturn = "https://raw.githubusercontent.com" \
+"/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stun" \
+"ning-3d-render-ringed-planet-celestial-body-cosmic-wonder" \
+"_191095-79308-removebg-preview.png"
+imageURL = "https://t4.ftcdn.net/jpg/02/43/75/73/360_F_243757367_gBpS6R5c8DB7pL5gw9gi9KXlzFfbdZOA.jpg"
 # Distance
 def distance(x0, y0, x1, y1):
     return ((x1-x0)**2 + (y1-y0)**2) ** 0.5
@@ -37,7 +46,7 @@ def getScreenSize():
 
 #*
 def onAppStart(app):
-    app.stepsPerSecond = 20
+    app.stepsPerSecond = 60
     app.screen = 'menu'
     #Rectangle Size
     app.cx = app.width/2
@@ -121,14 +130,6 @@ def initalizePlayerProperties(app):
     app.attack = False
     app.cooldown = 50
 def initalizeImages(app):
-    imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/" \
-    "Charles-Hu---15-112-TP/refs/h" \
-    "eads/main/earth-ball-planet-isolated_2" \
-    "3-2151806117-removebg-preview.png"
-    imageURLSaturn = "https://raw.githubusercontent.com" \
-    "/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stun" \
-    "ning-3d-render-ringed-planet-celestial-body-cosmic-wonder" \
-    "_191095-79308-removebg-preview.png"
     #images
     pil2 = loadPilImage(imageURLEarth)
     pil3 = loadPilImage(imageURLSaturn)
@@ -172,6 +173,13 @@ def initalizeImages(app):
     app.eWidth, app.eHeight = size, size
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
+
+    app.confetti = CMUImage(Image.open("src/" 
+    "confetti.png"))
+    app.trophy = CMUImage(Image.open("src/" 
+    "trophy.png"))
+    app.hooray = CMUImage(Image.open("src/" 
+    "hooray.png"))
 
     app.astronaut2 = CMUImage(Image.open("src/" 
     "astronaut_spaceship.png"))
@@ -255,6 +263,7 @@ def initalizeSound(app):
 
     #Game over screen
     app.deathSound = Sound("gameOver.mp3")
+    app.hooraySound = Sound("hooray.mp3)")
     
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
@@ -305,24 +314,24 @@ def drawMenu(app):
                    height = app.height)
     #likePill = loadPill(app.EarthUrl)
 
-    earthBtnX = app.width * 0.21
+    earthBtnX = app.width * 0.195
     earthBtnY = app.height * 0.75
-    drawRect(earthBtnX, earthBtnY, app.width * 0.125,
-                app.height*0.0725, fill = 'gray')
+    drawRect(earthBtnX, earthBtnY, app.width * 0.15,
+                app.height*0.0825, fill = 'gray')
     earthLabelX = app.width * 0.27
     earthLabelY = app.height * 0.79
     drawLabel("Press for Earth",earthLabelX,
                 earthLabelY, size = conversion(1.7, app.width), 
                 font = "orbitron", bold = True)
 
-    saturnBtnX = app.width * 0.64
+    saturnBtnX = app.width * 0.625
     saturnBtnY = app.height * 0.75
-    drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,
-                app.height*0.0725, fill = 'gray')
+    drawRect(saturnBtnX, saturnBtnY, app.width * 0.15,
+                app.height*0.0825, fill = 'gray')
     saturnLabelX = app.width * 0.7
     saturnLabelY = app.height * 0.79
     drawLabel("Press for Saturn",saturnLabelX,
-                saturnLabelY,size = conversion(1.5, app.width),
+                saturnLabelY,size = conversion(1.7, app.width),
                     font = "orbitron", bold = True)
 
     drawLabel(" Space Game", app.cx , app.height * 0.03,
@@ -370,6 +379,7 @@ def drawTransition(app):
     drawRect(0,0,app.width, app.height, 
                 fill = 'black', opacity = app.unFadeScreen)
 def drawGameOver(app):
+    
     drawImage(app.backgroundImage2,0,
                     0,width = app.width,height = app.height)
     drawImage(app.astronaut2, app.x2, app.y2,
@@ -497,6 +507,8 @@ def onStepTutorial(app):
         app.fadeScreen += 5
         if app.fadeScreen >= 100:
             app.screen = "transition"
+
+            
 def onStepTransition(app):
     if app.screen == "gameOver":
         app.sound.pause()
