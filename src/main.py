@@ -168,87 +168,6 @@ def onAppStart(app):
     app.arrowT = app.height/3
     app.arrowD = None
 
-    pil = loadPilImage(imageURL)
-    app.backgroundImage3 = CMUImage(pil)
-    app.heart = CMUImage(Image.open("src/heart_80x80_transparent.png"))
-    app.test = CMUImage(Image.open("src/thrust1.png").convert("RGBA"))
-    #Platforms
-    app.platforms = [Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral"),
-                     Platform(True, 5, 55, 20, 3, 0, 35, 5,"lightSalmon"), 
-                     Platform(True, 40, 65, 20, 3, 40, 70, 5,"lightSalmon"),
-                     Platform(False, 75, 80, 30, 3, 0, 0, 0, "lightSalmon"),
-                     Platform(True, 35, 40, 30, 3, 30, 80, 5, "lightSalmon"),
-                     Platform(False, 80, 25, 20, 3, 0, 0, 0, "lightSalmon")]
-    
-    
-    #move, x, y, width, height, left, right, speed, color
-
-    app.minions = [Minions_1(15, 100, app.platforms[1]),
-                   Minions_1(10, 80, app.platforms[2]),
-                   Minions_1(10, 100, app.platforms[3]),
-                   Minions_1(10, 100, app.platforms[3]),
-                   Minions_1(15, 120, app.platforms[4])]
-    #damage, health, plat
-
-    app.minionSprite = [CMUImage(Image.open("src/Skeleton_Warrior_80x80.png")),
-                        CMUImage(Image.open("src/Skeleton_Warrior_80x80_Frame2.png")),
-                        CMUImage(Image.open("src/Skeleton_Warrior_80x80_Mirrored_Frame1 (1).png")),
-                        CMUImage(Image.open("src/Skeleton_Warrior_80x80_Mirrored_Frame2 (1).png")),
-                        CMUImage(Image.open("src/skeleton_idle.png")),
-                        CMUImage(Image.open("src/skeleton_attack2.png")),
-                        CMUImage(Image.open("src/skeleton_idle_mirrored.png")),
-                        CMUImage(Image.open("src/skeleton_attack2_mirrored.png"))]
-    app.stepsPerSecond = 50
-    app.count = 0
-
-    #astronaut variables
-    #Refer to Citation 2 in citations.txt for more details on astronaut sprites
-    app.astronauts = [CMUImage(Image.open("src/astronaut1.png")), 
-                      CMUImage(Image.open("src/astronaut2.png")), 
-                      CMUImage(Image.open("src/astronaut1_mirrored.png")),
-                      CMUImage(Image.open("src/astronaut2_mirrored.png")),
-                      CMUImage(Image.open("src/thrust1.png")),
-                      CMUImage(Image.open("src/thrust1_mirrored.png"))]
-
-    
-    app.explosion = [CMUImage(Image.open("src/explosion_frame_1.png")),
-                     CMUImage(Image.open("src/explosion_frame_2.png")),
-                     CMUImage(Image.open("src/explosion_frame_3.png")),
-                     CMUImage(Image.open("src/explosion_frame_4.png"))]
-
-    app.flag = CMUImage(Image.open("src/flag.png"))
-    
-
-    #Player Properties
-    app.spriteIndex = 0
-    app.yB = conversion(70, screenHeight)
-    app.xB = conversion(10, screenWidth)
-    app.dx = 0
-    app.dy = 1
-    app.keyPressed = False
-    app.dir = "right"
-    app.gravity = 0.4
-    app.allowedToMove = True
-    app.pWidth = conversion(4, screenWidth)
-    app.pHeight = conversion(5, screenWidth)
-    app.hSize = conversion(3, screenWidth)
-    app.health = 100
-    app.damage = 40
-    app.attack = False
-    app.cooldown = 50
-    app.allowAttack = True
-    app.bossSequence = False
-    app.bossFightPhase = False
-    app.flagHeight = conversion(7, screenWidth)
-    app.flagWidth = conversion(5, screenWidth)
-    app.flagX = app.platforms[-1].x + app.platforms[-1].width/2
-    app.flagY = app.platforms[-1].y - app.flagHeight
-    app.cutsceneTimer = 0
-    app.explosionSequence = False
-    app.explosionSoundPlayed = False
-    app.explosionFrameIndex = 0
-    app.bossSpawned = False
-
 
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
@@ -383,27 +302,6 @@ def redrawAll(app):
         if app.transitioning == True:
             drawRect(0,0, app.width, app.height,
                         fill = 'black', opacity = app.fadeScreen2)
-            
-    if app.screen == 'battle':
-        drawImage(app.backgroundImage3, 0, 0, width = screenWidth, height = screenHeight)
-    #drawPlatforms
-        for plat in app.platforms:
-            drawRect(plat.x, plat.y, plat.width, plat.height, fill = plat.color)
-        #drawMinions
-        drawImage(app.astronauts[app.spriteIndex], app.xB, app.yB, height = app.pHeight, width = app.pWidth)
-        for mini in app.minions:
-            drawImage(app.minionSprite[mini.spriteIndex], mini.x, mini.y, height = mini.height, width = mini.width)
-            drawRect(mini.x , mini.y, max(1, mini.health//2),conversion(0.5, screenHeight), fill = "green")
-        #drawHearts
-        for i in range(((app.health-1)//20) + 1):
-            drawImage(app.heart, app.hSize + app.hSize * i, app.hSize *3, width = app.hSize, height = app.hSize)
-        drawLabel("Health", app.hSize * 3.5, app.hSize * 2.5, size=20, fill="white")
-        #drawCooldownBar
-        drawLabel("Cooldown", app.hSize * 7 + (5 * app.hSize) / 2, app.hSize * 2.5, size=20, fill="white")
-        drawRect(app.hSize * 7, app.hSize * 3, int(5 * app.hSize * app.cooldown // 50+ 1), app.hSize, fill="red")
-        drawRect(app.hSize *7, app.hSize *3, 50 * app.hSize/10, app.hSize, fill = None, border = "white")
-        if(not app.bossFightPhase):
-            drawImage(app.flag, app.flagX - app.flagWidth/2, app.flagY, width = app.flagWidth,height = app.flagHeight)
 
             
 
@@ -512,9 +410,6 @@ def onStep(app):
         app.fadeScreen2 += 5
         if app.fadeScreen2 >= 100:
             app.screen = "battle"
-
-    elif app.screen == "battle":
-        app.count +=1 
 
         #checks if player reached flag
         if(isTouching(app, app.flagX, app.flagY, app.flagWidth, app.flagHeight)):
@@ -659,16 +554,6 @@ def onKeyHold(app, keys):
         if "right" in keys and app.x2 <= 1800:
             app.vx = app.speed
 
-    if app.screen == "battle":
-        app.keyPressed = True
-        if(app.allowedToMove):
-            if("left" in keys):
-                app.xB -=7
-                app.dir = "left"
-            if("right" in keys):
-                app.xB +=7
-                app.dir = "right"
-
 def onKeyPress(app, key):
     screenWidth, screenHeight = getScreenSize()
     if app.screen == "gameOver":
@@ -678,47 +563,9 @@ def onKeyPress(app, key):
             if hasattr(app, 'deathSound'):
                 app.deathSound.pause()
             onAppStart(app)
-    if app.screen == "battle":
-        if("up" in key):
-            for plat in app.platforms:
-                    playerBottom = app.yB + app.pHeight
-                    platformTop = plat.y
-
-                    # Check if touching platform and standing on top
-                    if plat.isTouching(app.xB, app.yB, app.pWidth, app.pHeight):
-                        if abs(playerBottom - platformTop) <= 10 and app.dy == 0:
-                            app.dy = -15
-        if("space" in key):
-            if(not app.bossSequence):
-                nearbyMinions = [mini for mini in 
-                                app.minions if 
-                                abs(mini.y - app.yB) < 100] #check Citations
-            else:
-                nearbyMinions = [app.boss]
-            #attacking
-            if(app.allowAttack):
-                app.attack = True
-                if(app.dir == "left"):
-                    app.spriteIndex = 5
-                    app.xB -= conversion(6, screenWidth)
-                elif(app.dir == "right"):
-                    app.spriteIndex = 4
-                if(app.spriteIndex == 4 or app.spriteIndex == 5):
-                    app.pWidth = conversion(10, screenWidth)
-                for mini in nearbyMinions:
-                    if mini.isTouching(app.xB, app.yB, app.pWidth, app.pHeight):
-                        mini.health -= app.damage
-                app.cooldown = 50
 
 def onKeyRelease(app, key):
     screenWidth, screenHeight = getScreenSize()
-
-    if app.screen == "battle":
-        app.keyPressed = False
-        if app.attack and app.spriteIndex == 5:
-            app.xB += conversion(6, screenWidth)
-        app.attack = False
-        app.pWidth = conversion(4, screenWidth)
 
 def isTouching(app, x, y, width, height):
     appBottom = app.yB + app.pHeight
