@@ -45,7 +45,7 @@ def getScreenSize():
 
 #*
 def onAppStart(app):
-    screenWidth, screenHeight = getScreenSize()
+    app.stepsPerSecond = 60
     app.sW, app.sH = getScreenSize()
     #reset sound to prevent crashing
     if hasattr(app, 'sound'):
@@ -143,8 +143,7 @@ def onAppStart(app):
                     CMUImage(Image.open("src/Asteroid6.png")),
                     CMUImage(Image.open("src/Asteroid7.png")),
                     CMUImage(Image.open("src/Asteroid8.png")),
-                    CMUImage(Image.open("src/Asteroid9.png")),
-                    CMUImage(Image.open("src/Asteroid10.png"))
+                    CMUImage(Image.open("src/Asteroid9.png"))
                     ]
     app.totalAsteroids = []
 
@@ -164,6 +163,14 @@ def onAppStart(app):
     app.planetSpeed = 5
     app.csPlanet = None
 
+    app.arrowImages = {
+      'none': CMUImage(Image.open("src/noArrow.png")),
+      'up':   CMUImage(Image.open("src/upArrow.png")),
+      'down': CMUImage(Image.open("src/downArrow.png")),
+      'left': CMUImage(Image.open("src/leftArrow.png")),
+      'right':CMUImage(Image.open("src/rightArrow.png")),
+    }
+    app.arrow = app.arrowImages['none']
     app.arrowL = app.width * 0.7 
     app.arrowT = app.height/3
     app.arrowD = None
@@ -208,7 +215,6 @@ def getHeartsLeft(app):
     90 // app.hearts
 
 def redrawAll(app):
-    screenWidth, screenHeight = getScreenSize()
 
     if app.screen == 'menu':
         drawImage(app.backgroundImage,0,0, width = app.width,
@@ -340,7 +346,7 @@ def onStep(app):
 
     elif app.screen == "tutorial":
         app.tutorialTime += 1
-        if app.tutorialTime >= 50:
+        if app.tutorialTime >= 100:
             app.transition = True
         
         app.x2 += app.vx2
@@ -529,19 +535,19 @@ def onStep(app):
 def onKeyHold(app, keys):
     if app.screen == "tutorial":
         if "up" in keys and app.y2 >= 0:
-            app.arrow = CMUImage(Image.open("src/upArrow.png"))
+            app.arrow = app.arrowImages['up']
             app.vy2 = -app.speed
         if "down" in keys and app.y2 <= 950:
-            app.arrow = CMUImage(Image.open("src/downArrow.png"))
+            app.arrow = app.arrowImages['down']
             app.vy2 = app.speed
         if "left" in keys and app.x2 >= 0:
-            app.arrow = CMUImage(Image.open("src/leftArrow.png"))
+            app.arrow = app.arrowImages['left']
             app.vx2 = -app.speed
         if "right" in keys and app.x2 <= 1800:
-            app.arrow = CMUImage(Image.open("src/rightArrow.png"))
+            app.arrow = app.arrowImages['right']
             app.vx2 = app.speed
         if len(keys) == 0 and app.arrowD != None:
-            app.arrow = CMUImage(Image.open("src/noArrow.png"))
+            app.arrow = app.arrowImages['none']
             app.arrowD = None
     
     if app.screen == "transition":
@@ -555,7 +561,6 @@ def onKeyHold(app, keys):
             app.vx = app.speed
 
 def onKeyPress(app, key):
-    screenWidth, screenHeight = getScreenSize()
     if app.screen == "gameOver":
         if key == "r":
             if hasattr(app, 'sound'):
@@ -563,9 +568,7 @@ def onKeyPress(app, key):
             if hasattr(app, 'deathSound'):
                 app.deathSound.pause()
             onAppStart(app)
-
-def onKeyRelease(app, key):
-    screenWidth, screenHeight = getScreenSize()
+    
 
 def isTouching(app, x, y, width, height):
     appBottom = app.yB + app.pHeight
@@ -579,8 +582,9 @@ def isTouching(app, x, y, width, height):
 def main():
     screenWidth, screenHeight = getScreenSize()
     runApp(
-       width=screenWidth,
-       height=screenHeight)
+        width=screenWidth,
+       height=screenHeight,
+    )
     
 if __name__ == '__main__':
     main()
