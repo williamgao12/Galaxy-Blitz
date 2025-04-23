@@ -214,9 +214,6 @@ def spawnAsteroids(app):
     }
     return asteroid
 
-def getHeartsLeft(app):
-    90 // app.hearts
-
 def redrawAll(app):
 
     if app.screen == 'menu':
@@ -424,125 +421,7 @@ def onStep(app):
         if app.fadeScreen2 >= 100:
             app.screen = "battle"
 
-        #checks if player reached flag
-        if(isTouching(app, app.flagX, app.flagY, app.flagWidth, app.flagHeight)):
-            app.bossFightPhase = True
-
-        #code for attack cooldown
-        if(app.cooldown > 0):
-            app.cooldown -= 1
-            app.allowAttack = False
-        elif(app.cooldown == 0):
-            app.allowAttack = True
         
-        # prevent lag
-        if(app.count == 36):
-            app.count = 0
-
-        
-        #moves the platforms
-        for plat in app.platforms:
-            if(plat.move):
-                plat.movePlatform()
-                if(plat.x <= plat.left or plat.x + plat.width >= plat.right):
-                    plat.changeDirection()       
-
-
-        #creates the animation and direction of astronaut based on key Pressed
-        if(not app.attack):
-            if(app.keyPressed):  
-                if(app.dir == "left"):
-                    if(app.count % 6 == 0):
-                        app.spriteIndex = (app.spriteIndex+1) % 2 + 2
-                elif(app.dir == "right"):
-                    if(app.count % 6 == 0):
-                        app.spriteIndex = (app.spriteIndex+1) % 2 
-            else:
-                if(app.dir == "right"):
-                    app.spriteIndex = 0
-                else:
-                    app.spriteIndex = 2
-        app.dy += app.gravity 
-        app.yB += app.dy
-
-        #checks for player and platform interactions
-        nearby = [plat for plat in app.platforms if abs(plat.y - app.yB) < 100] #see Citations for this
-        for plat in nearby:
-            if plat.isTouching(app.xB, app.yB, app.pWidth, app.pHeight):
-                playerBottom = app.yB + app.pHeight
-                playerTop = app.yB
-                platformTop = plat.y
-                platformBottom = plat.y + plat.height
-                playerRight = app.xB + app.pWidth
-                playerLeft = app.xB
-                platLeft = plat.x
-                platRight = plat.x + plat.width
-
-                # LANDING on top of platform
-                if abs(playerRight - platLeft) < 15:
-                    app.xB = plat.x - app.pWidth
-                    app.allowedToMove = False
-
-                elif 0 <= (playerBottom - platformTop) <= max(app.dy, 15) and app.dy >= 0:
-                    app.yB = plat.y - app.pHeight
-                    app.dy = 0
-                    app.allowedToMove = True
-                    app.xB += plat.speed  # move with platform
-                # Hitting right side of platform
-                elif abs(platRight - playerLeft) < 15:
-                    app.xB = plat.x + plat.width
-                    app.allowedToMove = False
-
-                # Hitting head on underside of platform
-                elif abs(playerTop - platformBottom) < 15:
-                    app.yB = platformBottom
-                    app.dy = 0
-            app.allowedToMove = True
-
-        #Minion removal when minion dies
-        app.minions = [mini for mini in app.minions if mini.health > 0] # See citations 
-
-        #Minion Movement
-        for mini in app.minions:
-            if mini.plat.move:
-                mini.x += mini.plat.speed
-            if(mini.playerOnSameY(app.yB + app.pHeight)):
-                mini.chasePlayer(app.xB, app.pWidth)
-                if (mini.tryAttack(app.xB, app.pWidth) and not app.attack):
-                    app.health -= mini.damage  # damage the player
-                    app.health = max(app.health, 0)
-                    if app.health == 0:
-                        if app.screen != "gameOver":
-                            app.screen = "gameOver"
-                            app.sound.pause()
-                            app.deathSound.play(loop = False)
-            else:
-                mini.passiveWalk()
-            mini.updateCooldown()
-            mini.updateAnimation()
-
-    #****************After Phase 1 code*****************
-
-        if app.bossFightPhase and not app.bossSpawned:
-        # switch to boss phase ONCE
-            app.platforms = [Platform(False, 0, 93, 100, 7, 0, 0, 0, "coral"),
-                            Platform(True, 0, 75, 20, 3, 0, 35, 5, "lightSalmon"),
-                            Platform(True, 78, 75, 20, 3, 65, 100, 5, "lightSalmon"),
-                            Platform(True, 35, 60, 20, 3, 35, 65, 5, "lightSalmon")]
-            app.minions = [Minions_1(30, 300, app.platforms[0]),
-                        Minions_1(10, 100, app.platforms[1]),
-                        Minions_1(100, 100, app.platforms[3])]
-            app.minionSprite = [CMUImage(Image.open("src/walk1.png")),
-                CMUImage(Image.open("src/walk2.png")),
-                CMUImage(Image.open("src/walk1_m.png")),
-                CMUImage(Image.open("src/walk2_m.png")),
-                CMUImage(Image.open("src/slash1.png")),
-                CMUImage(Image.open("src/slash2.png")),
-                CMUImage(Image.open("src/slash1_m.png")),
-                CMUImage(Image.open("src/slash2_m.png"))]
-            
-            app.health = 100
-            app.bossSpawned = True
 
 def onKeyHold(app, keys):
     if app.screen == "tutorial":
