@@ -51,35 +51,7 @@ original design, and what the source is for that code.
     Source: ChatGPT
     Motive: To add a helpful visual to the tutorial screen
     Prompt: Generate me an image of the arrows keys on a keyboard, with each key pressed as a seperate png
-
-
-    app.deathSound = Sound("gameOver.mp3")
-    app.hooraySound = Sound("endgame.mp3")
-    app.bossBattleSound = Sound("bossBattle.mp3")
-
-
-
-    app.screen = "gameEnd"
-        return
-    if app.screen == "gameEnd":
-            app.sound.pause()
-            app.hooraySound.play(loop=False)
-
-
-     elif app.screen == "gameEnd":
-        app.bossBattleSound.pause()
-        app.hooraySound.play()
-
-
-    def drawEnd(app):
-        drawRect(0,0,app.width,app.height, fill = gradient('khaki', 'paleGoldenrod','lightGoldenrodYellow',"lightyellow", "white"))
-        size = conversion(20, app.width)
-        size = conversion(20, app.height)
-        drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
-        drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
-        drawImage(app.trophy, conversion(60, app.width), conversion(40, app.height), width = size *6, height = size *6)
-
-
-mini.health -= app.damage
-                if mini.health <= 0:
-                    app.scene = "gameEnd"
+12. Efficency:
+    Source: ChatGPT
+    Motive: to increase Efficency
+    Prompt: help me analyze this code to increase efficiency
