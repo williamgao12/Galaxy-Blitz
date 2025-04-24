@@ -116,7 +116,7 @@ def initalizePlayerProperties(app):
     app.Bdx = 0
     app.Bdy = 1
     app.direc = "right"
-    app.gravity = 0.4
+    app.gravity = conversion(0.05, app.height)
     app.pBWidth = conversion(4, app.width)
     app.pBHeight = conversion(5, app.width)
     app.health = 100
