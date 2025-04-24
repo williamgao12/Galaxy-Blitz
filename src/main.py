@@ -56,12 +56,12 @@ def onAppStart(app):
 
     initalizeImages(app)
 
-    app.pWidth = conversion(6, app.sW)
-    app.pHeight = conversion(6.5, app.sW)
-    app.y = conversion(88, app.sH)
-    app.y2 = conversion(50, app.sH)
-    app.x = conversion(46, app.sW)
-    app.x2 = conversion(10, app.sW)
+    app.pWidth = conversion(6, app.width)
+    app.pHeight = conversion(6.5, app.width)
+    app.y = conversion(88, app.height)
+    app.y2 = conversion(50, app.height)
+    app.x = conversion(46, app.width)
+    app.x2 = conversion(10, app.width)
 
     app.vx2 = 0
     app.vy2 = 0
@@ -70,7 +70,7 @@ def onAppStart(app):
     app.vy = 0
     app.speed = 15
     
-    app.hSize = conversion(3, app.sW)
+    app.hSize = conversion(3, app.width)
     app.health = 90
 
     
@@ -164,7 +164,7 @@ def initalizeImages(app):
     "_191095-79308-removebg-preview.png")
     app.saturnX, app.saturnY = app.width * 0.55, app.height * 0.2
     size = conversion(30, app.width)
-    app.sWidth, app.sHeight = size, size
+    app.widthidth, app.heighteight = size, size
     app.eWidth, app.eHeight = size, size
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
@@ -238,11 +238,10 @@ def initalizeArrowImages(app):
     app.arrowD = None
 
 def initalizeSound(app):
-    app.sW, app.sH = getScreenSize()
-    app.sound           = Sound("space_music.mp3")
+    app.sound = Sound("space_music.mp3")
     app.sound.play(loop=True)
-    app.deathSound      = Sound("gameOver.mp3")
-    app.hooraySound     = Sound("endgame.mp3")
+    app.deathSound = Sound("gameOver.mp3")
+    app.hooraySound = Sound("endgame.mp3")
     app.bossBattleSound = Sound("bossBattle.mp3")
 
 def asteroidOverlapping(app, newY, newHeight):
@@ -324,7 +323,7 @@ def drawMenu(app):
                 width = app.eWidth, height = app.eHeight)
 
     drawImage(app.saturn, app.saturnX, app.saturnY, 
-                width = app.sWidth, height = app.sHeight)
+                width = app.widthidth, height = app.heighteight)
 
     drawImage(app.astronaut, app.x, app.y,
                 height = app.pHeight, width = app.pWidth)
@@ -415,6 +414,9 @@ def drawBattle(app):
     if(not app.bossFightPhase):
         drawImage(app.flag, app.flagX - app.flagWidth/2, 
                   app.flagY, width = app.flagWidth,height = app.flagHeight)
+    drawLabel("Use arrow keys to move and space to kill the minions!",
+              conversion(65, app.width), conversion(10, app.height),
+              size = 25, fill = "white")
 
 def drawEnd(app):
     drawRect(0,0,app.width,app.height, fill = gradient('khaki', 'paleGoldenrod','lightGoldenrodYellow',"lightyellow", "white"))
@@ -422,8 +424,8 @@ def drawEnd(app):
     size = conversion(20, app.height)
     drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
     drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
-    drawImage(app.trophy, conversion(50, app.width), conversion(10, app.height), width = size *6, height = size *6)
-    drawLabel("Press R to Restart", app.x, conversion(15, app.height),
+    drawImage(app.trophy, conversion(40, app.width), conversion(10, app.height), width = size *6, height = size *6)
+    drawLabel("Press M to Restart", app.x, conversion(15, app.height),
                size = 50, font = "montserrat",
                     bold = True, fill = 'green', border = 'black')
 
@@ -563,17 +565,18 @@ def onStepBattle(app):
             app.deathSound.play(loop=False)
         app.screen = "gameOver"
         return
-    #
-    #checks if player reached flag
-    if(isTouching(app, app.flagX, app.flagY, 
-                  app.flagWidth, app.flagHeight)):
-        app.bossFightPhase = True
-
-    #checks if player kills all the minions in boss phase
+    
     if(app.bossFightPhase and app.minions == []):
         app.bossBattleSound.pause()
         app.screen = "end"
         app.hooraySound.play(loop=True)
+    #checks if player reached flag
+    if(isTouching(app, app.flagX, app.flagY, 
+                  app.flagWidth, app.flagHeight) and 
+                  app.minions == []):
+        app.bossFightPhase = True
+
+    #checks if player kills all the minions in boss phase
 
 
     #code for attack cooldown
