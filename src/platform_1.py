@@ -2,14 +2,15 @@ from Conversion import conversion
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 
 # makes app the size of the screen
-root = tk.Tk()
-screenWidth = root.winfo_screenwidth()
-screenHeight = root.winfo_screenheight()
-root.destroy()
-root = tk.Tk()
 
 class Platform:
-    def __init__(self, move, x, y, width, height, left, right, speed, color):
+    def __init__(self, move, x, y, width, 
+                 height, left, right, speed, color):
+        root = tk.Tk()
+        screenWidth = root.winfo_screenwidth()
+        screenHeight = root.winfo_screenheight()
+        root.destroy()
+        root = tk.Tk()
         self.move = move
         self.x = conversion(x, screenWidth)
         self.y = conversion(y, screenHeight)
@@ -24,8 +25,9 @@ class Platform:
         otherbottom = y + height
         selfRight = self.x + self.width
         otherRight = x + width
-        if(selfBottom >= y and otherbottom >= self.y and self.x <= otherRight and x <= selfRight):
-                return True
+        if(selfBottom >= y and otherbottom >= self.y 
+           and self.x <= otherRight and x <= selfRight):
+            return True
         return False
     def movePlatform(self):
         self.x += self.speed
