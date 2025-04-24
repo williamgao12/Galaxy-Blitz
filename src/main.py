@@ -46,7 +46,7 @@ def getScreenSize():
 
 #*
 def onAppStart(app):
-    app.stepsPerSecond = 60
+    app.stepsPerSecond = 20
     app.screen = 'menu'
     #Rectangle Size
     app.cx = app.width/2
@@ -263,7 +263,8 @@ def initalizeSound(app):
 
     #Game over screen
     app.deathSound = Sound("gameOver.mp3")
-    app.hooraySound = Sound("hooray.mp3)")
+    app.hooraySound = Sound("endgame.mp3")
+    app.bossBattleSound = Sound("bossBattle.mp3")
     
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
@@ -308,6 +309,8 @@ def redrawAll(app):
         drawCutScene(app)
     if app.screen == "battle":
         drawBattle(app)
+    if app.screen == "gameEnd":
+        drawEnd(app)
 
 def drawMenu(app):
     drawImage(app.backgroundImage,0,0, width = app.width,
@@ -435,6 +438,13 @@ def drawBattle(app):
         drawImage(app.flag, app.flagX - app.flagWidth/2, 
                   app.flagY, width = app.flagWidth,height = app.flagHeight)
 
+def drawEnd(app):
+    drawRect(0,0,app.width,app.height, fill = gradient('khaki', 'paleGoldenrod','lightGoldenrodYellow',"lightyellow", "white"))
+    size = conversion(20, app.width)
+    size = conversion(20, app.height)
+    drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
+    drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
+    drawImage(app.trophy, conversion(60, app.width), conversion(40, app.height), width = size *2, height = size)
 
 def onMousePress(app, mouseX, mouseY):
 
@@ -471,8 +481,14 @@ def onStep(app):
         onStepCutscene(app)
 
     elif app.screen == "battle":
+        app.sound.pause()
+        app.bossBattleSound.play(loop = True)
         app.stepsPerSecond = 50
         onStepBattle(app)
+    
+    elif app.screen == "gameEnd":
+        app.bossBattleSound.pause()
+        app.hooraySound.play()
 
     if app.transitioning:
         app.fadeScreen2 += 5
@@ -569,9 +585,12 @@ def onStepBattle(app):
         # only trigger once
         if app.screen != "gameOver":
             app.sound.pause()
-            app.deathSound.play(loop=False)
-        app.screen = "gameOver"
+            app.hooraySound.play(loop=True)
+        app.screen = "gameEnd"
         return
+    if app.screen == "gameEnd":
+            app.sound.pause()
+            app.hooraySound.play(loop=False)
     #
     #checks if player reached flag
     if(isTouching(app, app.flagX, app.flagY, 
@@ -800,6 +819,10 @@ def onKeyPressBattle(app, key):
                         mini.health -= app.damage
                 else:
                     mini.health -= app.damage
+                if mini.health <= 0:
+                    app.scene = "gameEnd"
+                    
+                    
             app.cooldown = 50
 
 
