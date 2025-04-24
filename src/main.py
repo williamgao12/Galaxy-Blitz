@@ -9,7 +9,6 @@ import sys
 from io import BytesIO
 from minions_1 import Minions_1
 from platform_1 import Platform
-from boss_1 import Boss_1
 
 
 def loadPilImage(url):
@@ -113,7 +112,6 @@ def initalizeGameProperties(app):
     app.flagY = app.platforms[-1].y - app.flagHeight
     app.bossSpawned = False
     app.count = 0
-    app.boss = Boss_1(30, 300, app.platforms[0])
 def initalizePlayerProperties(app):
     app.spriteIndexB = 0
     app.By = conversion(70, app.height)
@@ -173,13 +171,6 @@ def initalizeImages(app):
     app.eWidth, app.eHeight = size, size
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
-
-    app.confetti = CMUImage(Image.open("src/" 
-    "confetti.png"))
-    app.trophy = CMUImage(Image.open("src/" 
-    "trophy.png"))
-    app.hooray = CMUImage(Image.open("src/" 
-    "hooray.png"))
 
     app.astronaut2 = CMUImage(Image.open("src/" 
     "astronaut_spaceship.png"))
@@ -263,8 +254,6 @@ def initalizeSound(app):
 
     #Game over screen
     app.deathSound = Sound("gameOver.mp3")
-    app.hooraySound = Sound("endgame.mp3")
-    app.bossBattleSound = Sound("bossBattle.mp3")
     
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
@@ -309,32 +298,30 @@ def redrawAll(app):
         drawCutScene(app)
     if app.screen == "battle":
         drawBattle(app)
-    if app.screen == "gameEnd":
-        drawEnd(app)
 
 def drawMenu(app):
     drawImage(app.backgroundImage,0,0, width = app.width,
                    height = app.height)
     #likePill = loadPill(app.EarthUrl)
 
-    earthBtnX = app.width * 0.195
+    earthBtnX = app.width * 0.21
     earthBtnY = app.height * 0.75
-    drawRect(earthBtnX, earthBtnY, app.width * 0.15,
-                app.height*0.0825, fill = 'gray')
+    drawRect(earthBtnX, earthBtnY, app.width * 0.125,
+                app.height*0.0725, fill = 'gray')
     earthLabelX = app.width * 0.27
     earthLabelY = app.height * 0.79
     drawLabel("Press for Earth",earthLabelX,
                 earthLabelY, size = conversion(1.7, app.width), 
                 font = "orbitron", bold = True)
 
-    saturnBtnX = app.width * 0.625
+    saturnBtnX = app.width * 0.64
     saturnBtnY = app.height * 0.75
-    drawRect(saturnBtnX, saturnBtnY, app.width * 0.15,
-                app.height*0.0825, fill = 'gray')
+    drawRect(saturnBtnX, saturnBtnY, app.width * 0.126,
+                app.height*0.0725, fill = 'gray')
     saturnLabelX = app.width * 0.7
     saturnLabelY = app.height * 0.79
     drawLabel("Press for Saturn",saturnLabelX,
-                saturnLabelY,size = conversion(1.7, app.width),
+                saturnLabelY,size = conversion(1.5, app.width),
                     font = "orbitron", bold = True)
 
     drawLabel(" Space Game", app.cx , app.height * 0.03,
@@ -382,7 +369,6 @@ def drawTransition(app):
     drawRect(0,0,app.width, app.height, 
                 fill = 'black', opacity = app.unFadeScreen)
 def drawGameOver(app):
-    
     drawImage(app.backgroundImage2,0,
                     0,width = app.width,height = app.height)
     drawImage(app.astronaut2, app.x2, app.y2,
@@ -438,13 +424,6 @@ def drawBattle(app):
         drawImage(app.flag, app.flagX - app.flagWidth/2, 
                   app.flagY, width = app.flagWidth,height = app.flagHeight)
 
-def drawEnd(app):
-    drawRect(0,0,app.width,app.height, fill = gradient('khaki', 'paleGoldenrod','lightGoldenrodYellow',"lightyellow", "white"))
-    size = conversion(20, app.width)
-    size = conversion(20, app.height)
-    drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
-    drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
-    drawImage(app.trophy, conversion(60, app.width), conversion(40, app.height), width = size *2, height = size)
 
 def onMousePress(app, mouseX, mouseY):
 
@@ -481,14 +460,8 @@ def onStep(app):
         onStepCutscene(app)
 
     elif app.screen == "battle":
-        app.sound.pause()
-        app.bossBattleSound.play(loop = True)
         app.stepsPerSecond = 50
         onStepBattle(app)
-    
-    elif app.screen == "gameEnd":
-        app.bossBattleSound.pause()
-        app.hooraySound.play()
 
     if app.transitioning:
         app.fadeScreen2 += 5
@@ -523,8 +496,6 @@ def onStepTutorial(app):
         app.fadeScreen += 5
         if app.fadeScreen >= 100:
             app.screen = "transition"
-
-            
 def onStepTransition(app):
     if app.screen == "gameOver":
         app.sound.pause()
@@ -585,12 +556,9 @@ def onStepBattle(app):
         # only trigger once
         if app.screen != "gameOver":
             app.sound.pause()
-            app.hooraySound.play(loop=True)
-        app.screen = "gameEnd"
+            app.deathSound.play(loop=False)
+        app.screen = "gameOver"
         return
-    if app.screen == "gameEnd":
-            app.sound.pause()
-            app.hooraySound.play(loop=False)
     #
     #checks if player reached flag
     if(isTouching(app, app.flagX, app.flagY, 
@@ -631,8 +599,6 @@ def onStepBattle(app):
     #updateBoss Screen
     if app.bossFightPhase and not app.bossSpawned:
         updateBossScreen(app)
-    if app.bossFightPhase and app.bossSpawned:
-        app.boss.updateBlock()
 
 
 def updateAttackAnimation(app):
@@ -779,8 +745,6 @@ def onKeyRelease(app, key):
         app.attack = False
         app.pBWidth = conversion(4, app.width)
 def onKeyPressBattle(app, key):
-    if app.bossFightPhase and app.bossSpawned:
-        app.boss.updateBlock()
     if("up" in key):
         for plat in app.platforms:
             playerBottom = app.By + app.pBHeight
@@ -793,7 +757,7 @@ def onKeyPressBattle(app, key):
                     and app.Bdy == 0):
                     app.Bdy = -15
     if("space" in key):
-        if(not app.bossFightPhase):
+        if(not app.bossSequence):
             nearbyMinions = [mini for mini in 
                             app.minions if 
                             abs(mini.y - app.By) < 100] #check Citations
@@ -810,19 +774,8 @@ def onKeyPressBattle(app, key):
             if(app.spriteIndexB == 4 or app.spriteIndexB == 5):
                 app.pBWidth = conversion(10, app.width)
             for mini in nearbyMinions:
-                if not mini.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
-                    continue
-                if mini is app.boss:
-                    if app.boss.tryBlock():
-                        print("Boss blocks your swing!")
-                    else:
-                        mini.health -= app.damage
-                else:
+                if mini.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
                     mini.health -= app.damage
-                if mini.health <= 0:
-                    app.scene = "gameEnd"
-                    
-                    
             app.cooldown = 50
 
 
@@ -843,6 +796,3 @@ def main():
     )
     
 main()
-
-
-
