@@ -42,6 +42,7 @@ def getScreenSize():
 
 #*
 def onAppStart(app):
+    print(app.width)
     app.stepsPerSecond = 20
     app.screen = 'menu'
     #Rectangle Size
@@ -299,7 +300,7 @@ def drawMenu(app):
     earthBtnY = app.height * 0.75
     drawRect(earthBtnX, earthBtnY, app.width * 0.125,
                 app.height*0.0725, fill = 'gray')
-    earthLabelX = app.width * 0.27
+    earthLabelX = app.width * 0.273
     earthLabelY = app.height * 0.79
     drawLabel("Press for Earth",earthLabelX,
                 earthLabelY, size = conversion(1.7, app.width), 
@@ -315,7 +316,7 @@ def drawMenu(app):
                 saturnLabelY,size = conversion(1.5, app.width),
                     font = "orbitron", bold = True)
 
-    drawLabel(" Space Game", app.cx , app.height * 0.03,
+    drawLabel("Galaxy Blitz", app.cx , app.height * 0.03,
                 fill = 'blue', size = conversion(4, app.width),
                     border = 'black', borderWidth = 2, font = "orbitron")
 
