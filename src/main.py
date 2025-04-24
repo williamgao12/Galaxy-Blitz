@@ -3,7 +3,7 @@ import random
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 from urllib.request import urlopen
-from minions_1 import Minions1
+from minions_1 import Minions_1
 from platform_1 import Platform
 
 
@@ -11,6 +11,16 @@ def loadPilImage(url):
     # Loads a PIL image from a url
     return Image.open(urlopen(url)) 
 
+imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/" \
+"Charles-Hu---15-112-TP/refs/h" \
+"eads/main/earth-ball-planet-isolated_2" \
+"3-2151806117-removebg-preview.png"
+imageURLSaturn = "https://raw.githubusercontent.com" \
+"/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stun" \
+"ning-3d-render-ringed-planet-celestial-body-cosmic-wonder" \
+"_191095-79308-removebg-preview.png"
+imageURL = "https://t4.ftcdn.net/jpg/02/43/75/73/360" \
+"_F_243757367_gBpS6R5c8DB7pL5gw9gi9KXlzFfbdZOA.jpg"
 # Distance
 def distance(x0, y0, x1, y1):
     return ((x1-x0)**2 + (y1-y0)**2) ** 0.5
@@ -46,7 +56,19 @@ def onAppStart(app):
 
     initalizeImages(app)
 
-    initalizePlayer(app)
+    app.pWidth = conversion(6, app.width)
+    app.pHeight = conversion(6.5, app.width)
+    app.y = conversion(88, app.height)
+    app.y2 = conversion(50, app.height)
+    app.x = conversion(46, app.width)
+    app.x2 = conversion(10, app.width)
+
+    app.vx2 = 0
+    app.vy2 = 0
+
+    app.vx = 0
+    app.vy = 0
+    app.speed = 15
     
     app.hSize = conversion(3, app.width)
     app.health = 90
@@ -76,21 +98,6 @@ def onAppStart(app):
 
 
     #*******battleScreen app properties****
-def initalizePlayer(app):
-    app.pWidth = conversion(6, app.width)
-    app.pHeight = conversion(6.5, app.width)
-    app.y = conversion(88, app.height)
-    app.y2 = conversion(50, app.height)
-    app.x = conversion(46, app.width)
-    app.x2 = conversion(10, app.width)
-
-    app.vx2 = 0
-    app.vy2 = 0
-
-    app.vx = 0
-    app.vy = 0
-    app.speed = 15
-
 def initalizeGameProperties(app):
     app.keyPressed = False
     app.hSize = conversion(3, app.width)
@@ -113,19 +120,11 @@ def initalizePlayerProperties(app):
     app.pBWidth = conversion(4, app.width)
     app.pBHeight = conversion(5, app.width)
     app.health = 100
-    app.damage = 30
+    app.damage = 80000000
     app.allowedToMove = True
     app.attack = False
     app.cooldown = 50
 def initalizeImages(app):
-    imageURLEarth = "https://raw.githubusercontent.com/Dexpressoo/" \
-    "Charles-Hu---15-112-TP/refs/h" \
-    "eads/main/earth-ball-planet-isolated_2" \
-    "3-2151806117-removebg-preview.png"
-    imageURLSaturn = "https://raw.githubusercontent.com" \
-    "/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stun" \
-    "ning-3d-render-ringed-planet-celestial-body-cosmic-wonder" \
-    "_191095-79308-removebg-preview.png"
     #images
     pil2 = loadPilImage(imageURLEarth)
     pil3 = loadPilImage(imageURLSaturn)
@@ -133,26 +132,6 @@ def initalizeImages(app):
     app.backgroundImage2 = CMUImage(Image.open("src/backgroundImage2.png"))
     app.earth = CMUImage(pil2)
     app.saturn = CMUImage(pil3)
-    asteroids(app)
-
-    #Background Image
-    pil = loadPilImage("https://raw.githubusercontent.com/" 
-    "Dexpressoo/Charles-Hu---15-112-TP/refs/heads/" 
-    "main/wmremove-transformed.jpeg")
-    app.imgW, app.imgH = pil.size
-    
-    createPlanets(app)
-
-    app.astronaut2 = CMUImage(Image.open("src/" 
-    "astronaut_spaceship.png"))
-    app.astronaut = CMUImage(Image.open("src/ast" 
-    "ronaut.png"))
-    app.confetti = CMUImage(Image.open("src/confetti.png"))
-    app.trophy = CMUImage(Image.open("src/trophy.png"))
-    app.hooray = CMUImage(Image.open("src/hooray.png"))
-    initalizeSprites(app)
-
-def asteroids(app):
     app.asteroids = [CMUImage(Image.open("src/Asteroid1.png")),
                     CMUImage(Image.open("src/Asteroid2.png")),
                     CMUImage(Image.open("src/Asteroid3.png")),
@@ -164,21 +143,41 @@ def asteroids(app):
                     CMUImage(Image.open("src/Asteroid9.png"))
                     ]
 
-
-def createPlanets(app):
+    #Background Image
+    pil = loadPilImage("https://raw.githubusercontent.com/" 
+    "Dexpressoo/Charles-Hu---15-112-TP/refs/heads/" 
+    "main/wmremove-transformed.jpeg")
+    app.imgW, app.imgH = pil.size
+    
     #app.earthUrl =
+    pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/" 
+    "Charles-Hu---15-112-TP/refs/" 
+    "heads/main/wmremove-transformed.jpeg")
     app.earthX, app.earthY = app.width * 0.15, app.height * 0.2
     app.earthDY = 2
     app.earthBaseY = app.earthY
     
     #app.saturnURL =
+    pil = loadPilImage("https://raw.githubusercontent.com/Dexpressoo/" 
+    "Charles-Hu---15-112-TP/refs/heads/main/stunning-3d-render"
+    "-ringed-planet-celestial-body-cosmic-wonder" 
+    "_191095-79308-removebg-preview.png")
     app.saturnX, app.saturnY = app.width * 0.55, app.height * 0.2
     size = conversion(30, app.width)
     app.widthidth, app.heighteight = size, size
     app.eWidth, app.eHeight = size, size
     app.saturnDY = 3.5
     app.saturnBaseY = app.saturnY
-    
+
+    app.astronaut2 = CMUImage(Image.open("src/" 
+    "astronaut_spaceship.png"))
+    app.astronaut = CMUImage(Image.open("src/ast" 
+    "ronaut.png"))
+    app.confetti = CMUImage(Image.open("src/confetti.png"))
+    app.trophy = CMUImage(Image.open("src/trophy.png"))
+    app.hooray = CMUImage(Image.open("src/hooray.png"))
+    initalizeSprites(app)
+
 def initalizeSprites(app):
     imageURLB = ("https://t4.ftcdn.net/jpg/02/43/75/73/360_F_243757367_gB"
     "pS6R5c8DB7pL5gw9gi9KXlzFfbdZOA.jpg")
@@ -192,19 +191,15 @@ def initalizeSprites(app):
                      Platform(True, 35, 40, 30, 3, 30, 80, 5, "lightSalmon"),
                      Platform(False, 80, 25, 20, 3, 0, 0, 0, "lightSalmon")]
 
+    #move, x, y, width, height, left, right, speed, color
 
-    app.minions = [Minions1(15, 100, app.platforms[1]),
-                   Minions1(10, 80, app.platforms[2]),
-                   Minions1(10, 100, app.platforms[3]),
-                   Minions1(10, 100, app.platforms[3]),
-                   Minions1(15, 120, app.platforms[4])]
+    app.minions = [Minions_1(15, 100, app.platforms[1]),
+                   Minions_1(10, 80, app.platforms[2]),
+                   Minions_1(10, 100, app.platforms[3]),
+                   Minions_1(10, 100, app.platforms[3]),
+                   Minions_1(15, 120, app.platforms[4])]
     #damage, health, plat
 
-    characterSprites(app)
-
-    app.flag = CMUImage(Image.open("src/flag.png"))
-    app.arrow = CMUImage(Image.open("src/noArrow.png"))
-def characterSprites(app):
     app.minionSprite = [CMUImage(Image.open("src/Skeleton_Frame1.png")),
                         CMUImage(Image.open("src/Skeleton_Frame2.png")),
                         CMUImage(Image.open("src/Skeleton_Frame1_M.png")),
@@ -219,6 +214,16 @@ def characterSprites(app):
                       CMUImage(Image.open("src/astronaut2_mirrored.png")),
                       CMUImage(Image.open("src/thrust1.png")),
                       CMUImage(Image.open("src/thrust1_mirrored.png"))]
+
+    
+    # app.explosion = [CMUImage(Image.open("src/explosion_frame_1.png")),
+    #                  CMUImage(Image.open("src/explosion_frame_2.png")),
+    #                  CMUImage(Image.open("src/explosion_frame_3.png")),
+    #                  CMUImage(Image.open("src/explosion_frame_4.png"))]
+
+    app.flag = CMUImage(Image.open("src/flag.png"))
+
+    app.arrow = CMUImage(Image.open("src/noArrow.png"))
 def initalizeArrowImages(app):
     app.arrowImages = {
       'none': CMUImage(Image.open("src/noArrow.png")),
@@ -294,7 +299,7 @@ def drawMenu(app):
     earthBtnY = app.height * 0.75
     drawRect(earthBtnX, earthBtnY, app.width * 0.125,
                 app.height*0.0725, fill = 'gray')
-    earthLabelX = app.width * 0.273
+    earthLabelX = app.width * 0.27
     earthLabelY = app.height * 0.79
     drawLabel("Press for Earth",earthLabelX,
                 earthLabelY, size = conversion(1.7, app.width), 
@@ -310,7 +315,7 @@ def drawMenu(app):
                 saturnLabelY,size = conversion(1.5, app.width),
                     font = "orbitron", bold = True)
 
-    drawLabel("Galaxy Blitz", app.cx , app.height * 0.03,
+    drawLabel(" Space Game", app.cx , app.height * 0.03,
                 fill = 'blue', size = conversion(4, app.width),
                     border = 'black', borderWidth = 2, font = "orbitron")
 
@@ -326,11 +331,10 @@ def drawTutorial(app):
     drawRect(0,0,app.width, app.height, fill= 'grey')
     drawImage(app.astronaut2, app.x2, app.y2,
                 height = app.pHeight, width = app.pWidth)
-    drawRect(app.width * 0.45, app.height * 0.2,
+    drawRect(app.width * 0.45 , app.height * 0.2,
                 app.width * 0.5, app.height * 0.35, fill = "lightGray")
     drawLabel("Use the arrow keys to move",
-                app.width * 0.7 , app.height/4, 
-                font = "orbitron", size = conversion(3.5, app.width))
+                app.width * 0.7 , app.height/4, font = "orbitron", size = 60)
     drawImage(app.arrow, app.arrowL, app.arrowT,
                 width = app.width/10, height = app.height/6 )
 
@@ -410,23 +414,14 @@ def drawBattle(app):
     if(not app.bossFightPhase):
         drawImage(app.flag, app.flagX - app.flagWidth/2, 
                   app.flagY, width = app.flagWidth,height = app.flagHeight)
-    drawLabel("Use arrow keys to move and space to kill the minions!",
-              conversion(65, app.width), conversion(10, app.height),
-              size = 25, fill = "white")
 
 def drawEnd(app):
-    drawRect(0,0,app.width,app.height,
-              fill = gradient('khaki', 'paleGoldenrod','lightGoldenrodYellow',
-                              "lightyellow", "white"))
+    drawRect(0,0,app.width,app.height, fill = gradient('khaki', 'paleGoldenrod','lightGoldenrodYellow',"lightyellow", "white"))
     size = conversion(20, app.width)
     size = conversion(20, app.height)
-    drawImage(app.confetti, 0, 0, width = app.width,
-               height = app.height)
-    drawImage(app.hooray, conversion(20, app.width),
-               conversion(40, app.height))
-    drawImage(app.trophy, conversion(40, app.width),
-               conversion(10, app.height),
-                 width = size *6, height = size *6)
+    drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
+    drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
+    drawImage(app.trophy, conversion(40, app.width), conversion(10, app.height), width = size *6, height = size *6)
     drawLabel("Press M to Restart", app.x, conversion(15, app.height),
                size = 50, font = "montserrat",
                     bold = True, fill = 'green', border = 'black')
@@ -482,14 +477,14 @@ def onStep(app):
     
 def onStepMenu(app):
     # Earth bounce
-    app.earthY += app.earthDY
-    if abs(app.earthY - app.earthBaseY) >= app.floatRange:
-        app.earthDY *= -1
+        app.earthY += app.earthDY
+        if abs(app.earthY - app.earthBaseY) >= app.floatRange:
+            app.earthDY *= -1
 
-    # Saturn bounce
-    app.saturnY += app.saturnDY
-    if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
-        app.saturnDY *= -1
+        # Saturn bounce
+        app.saturnY += app.saturnDY
+        if abs(app.saturnY - app.saturnBaseY) >= app.floatRange:
+            app.saturnDY *= -1
 def onStepTutorial(app):
     app.tutorialTime += 1
     if app.tutorialTime >= 100:
@@ -509,7 +504,7 @@ def onStepTransition(app):
         app.sound.pause()
         app.deathSound.pause()
     if app.unFadeScreen > 0:
-        app.unFadeScreen -= 5
+            app.unFadeScreen -= 5
 
     app.x2 += app.vx
     app.y2 += app.vy
@@ -518,29 +513,13 @@ def onStepTransition(app):
 
 
     app.survivalTime += 1
-    if app.survivalTime >= 100:
+    if app.survivalTime >= 200:
         app.screen = 'cutscene'
 
     app.spriteIndex += 1
     if app.spriteIndex >= len(app.asteroids):
         app.spriteIndex = 0
 
-    removeAsteroids(app)
-
-
-    app.activeAsteroids = [ a for a in app.activeAsteroids
-                            if a['x'] + a['width'] > 0]
-
-    maxTries = 10
-    tries = 0
-    while len(app.activeAsteroids) < 5 and tries < maxTries:
-        if not app.totalAsteroids:
-            app.totalAsteroids = [spawnAsteroids(app) for i in range(20)]
-        candidate = app.totalAsteroids.pop(0)
-        if not asteroidOverlapping(app, candidate['y'], candidate['height']):
-            app.activeAsteroids.append(candidate)
-        tries += 1
-def removeAsteroids(app):
     for asteroid in app.activeAsteroids:
         asteroid['x'] -= asteroid['speed']
         if checkCollision(app.x2, app.y2, app.pWidth,
@@ -554,6 +533,20 @@ def removeAsteroids(app):
                     app.deathSound.play(loop = False)
             app.activeAsteroids.remove(asteroid)
             break
+
+
+    app.activeAsteroids = [ a for a in app.activeAsteroids
+                            if a['x'] + a['width'] > 0]
+
+    maxTries = 10
+    tries = 0
+    while len(app.activeAsteroids) < 5 and tries < maxTries:
+        if not app.totalAsteroids:
+            app.totalAsteroids = [spawnAsteroids(app) for _ in range(20)]
+        candidate = app.totalAsteroids.pop(0)
+        if not asteroidOverlapping(app, candidate['y'], candidate['height']):
+            app.activeAsteroids.append(candidate)
+        tries += 1
 def onStepCutscene(app):
     app.x2+= 10
     if app.planetX > app.width * 0.8:
@@ -565,12 +558,22 @@ def onStepBattle(app):
     if app.health <= 0:
         # only trigger once
         if app.screen != "gameOver":
-            app.bossBattleSound.pause()
+            app.sound.pause()
             app.deathSound.play(loop=False)
         app.screen = "gameOver"
         return
     
-    checkForEnd(app)
+    if(app.bossFightPhase and app.minions == []):
+        app.bossBattleSound.pause()
+        app.screen = "end"
+        app.hooraySound.play(loop=True)
+    #checks if player reached flag
+    if(isTouching(app, app.flagX, app.flagY, 
+                  app.flagWidth, app.flagHeight) and 
+                  app.minions == []):
+        app.bossFightPhase = True
+
+    #checks if player kills all the minions in boss phase
 
 
     #code for attack cooldown
@@ -608,19 +611,7 @@ def onStepBattle(app):
     if app.bossFightPhase and not app.bossSpawned:
         updateBossScreen(app)
 
-def checkForEnd(app):
-    if(app.bossFightPhase and app.minions == []):
-        app.bossBattleSound.pause()
-        app.screen = "end"
-        app.hooraySound.play(loop=True)
-        
-    #checks if player reached flag
-    if(isTouching(app, app.flagX, app.flagY, 
-                  app.flagWidth, app.flagHeight) and 
-                  app.minions == []):
-        app.bossFightPhase = True
 
-    #checks if player kills all the minions in boss phase
 def updateAttackAnimation(app):
     if(not app.attack):
         if(app.keyPressed):  
@@ -695,9 +686,9 @@ def updateBossScreen(app):
                                 100, 5, "lightSalmon"),
                         Platform(True, 35, 60, 20, 3, 35, 65, 5, 
                                 "lightSalmon")]
-    app.minions = [Minions1(30, 300, app.platforms[0]),
-                    Minions1(10, 100, app.platforms[1]),
-                    Minions1(10, 100, app.platforms[3])]
+    app.minions = [Minions_1(30, 300, app.platforms[0]),
+                    Minions_1(10, 100, app.platforms[1]),
+                    Minions_1(10, 100, app.platforms[3])]
     app.minionSprite = [CMUImage(Image.open("src/walk1.png")),
         CMUImage(Image.open("src/walk2.png")),
         CMUImage(Image.open("src/walk1_m.png")),
@@ -712,7 +703,21 @@ def updateBossScreen(app):
 
 def onKeyHold(app, keys):
     if app.screen == "tutorial":
-        onKeyHoldTutorial(app, keys)
+        if "up" in keys and app.y2 >= 0:
+            app.arrow = app.arrowImages['up']
+            app.vy2 = -app.speed
+        if "down" in keys and app.y2 <= 950:
+            app.arrow = app.arrowImages['down']
+            app.vy2 = app.speed
+        if "left" in keys and app.x2 >= 0:
+            app.arrow = app.arrowImages['left']
+            app.vx2 = -app.speed
+        if "right" in keys and app.x2 <= 1800:
+            app.arrow = app.arrowImages['right']
+            app.vx2 = app.speed
+        if len(keys) == 0 and app.arrowD != None:
+            app.arrow = app.arrowImages['none']
+            app.arrowD = None
     
     if app.screen == "transition":
         if "up" in keys and app.y2 >= 0:
@@ -733,22 +738,6 @@ def onKeyHold(app, keys):
                 app.Bx +=7
                 app.direc = "right"
 
-def onKeyHoldTutorial(app, keys):
-    if "up" in keys and app.y2 >= 0:
-        app.arrow = app.arrowImages['up']
-        app.vy2 = -app.speed
-    if "down" in keys and app.y2 <= 950:
-        app.arrow = app.arrowImages['down']
-        app.vy2 = app.speed
-    if "left" in keys and app.x2 >= 0:
-        app.arrow = app.arrowImages['left']
-        app.vx2 = -app.speed
-    if "right" in keys and app.x2 <= 1800:
-        app.arrow = app.arrowImages['right']
-        app.vx2 = app.speed
-    if len(keys) == 0 and app.arrowD != None:
-        app.arrow = app.arrowImages['none']
-        app.arrowD = None
 
 def onKeyPress(app, key):
     if app.screen == "gameOver":
