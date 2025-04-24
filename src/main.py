@@ -3,7 +3,7 @@ import random
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 from urllib.request import urlopen
-from minions_1 import Minions_1
+from minions_1 import Minions1
 from platform_1 import Platform
 
 
@@ -42,7 +42,6 @@ def getScreenSize():
 
 #*
 def onAppStart(app):
-    print(app.width)
     app.stepsPerSecond = 20
     app.screen = 'menu'
     #Rectangle Size
@@ -121,7 +120,7 @@ def initalizePlayerProperties(app):
     app.pBWidth = conversion(4, app.width)
     app.pBHeight = conversion(5, app.width)
     app.health = 100
-    app.damage = 80000000
+    app.damage = 30
     app.allowedToMove = True
     app.attack = False
     app.cooldown = 50
@@ -194,11 +193,11 @@ def initalizeSprites(app):
 
     #move, x, y, width, height, left, right, speed, color
 
-    app.minions = [Minions_1(15, 100, app.platforms[1]),
-                   Minions_1(10, 80, app.platforms[2]),
-                   Minions_1(10, 100, app.platforms[3]),
-                   Minions_1(10, 100, app.platforms[3]),
-                   Minions_1(15, 120, app.platforms[4])]
+    app.minions = [Minions1(15, 100, app.platforms[1]),
+                   Minions1(10, 80, app.platforms[2]),
+                   Minions1(10, 100, app.platforms[3]),
+                   Minions1(10, 100, app.platforms[3]),
+                   Minions1(15, 120, app.platforms[4])]
     #damage, health, plat
 
     app.minionSprite = [CMUImage(Image.open("src/Skeleton_Frame1.png")),
@@ -517,7 +516,7 @@ def onStepTransition(app):
 
 
     app.survivalTime += 1
-    if app.survivalTime >= 200:
+    if app.survivalTime >= 1000:
         app.screen = 'cutscene'
 
     app.spriteIndex += 1
@@ -562,7 +561,7 @@ def onStepBattle(app):
     if app.health <= 0:
         # only trigger once
         if app.screen != "gameOver":
-            app.sound.pause()
+            app.bossBattleSound.pause()
             app.deathSound.play(loop=False)
         app.screen = "gameOver"
         return
@@ -690,9 +689,9 @@ def updateBossScreen(app):
                                 100, 5, "lightSalmon"),
                         Platform(True, 35, 60, 20, 3, 35, 65, 5, 
                                 "lightSalmon")]
-    app.minions = [Minions_1(30, 300, app.platforms[0]),
-                    Minions_1(10, 100, app.platforms[1]),
-                    Minions_1(10, 100, app.platforms[3])]
+    app.minions = [Minions1(30, 300, app.platforms[0]),
+                    Minions1(10, 100, app.platforms[1]),
+                    Minions1(10, 100, app.platforms[3])]
     app.minionSprite = [CMUImage(Image.open("src/walk1.png")),
         CMUImage(Image.open("src/walk2.png")),
         CMUImage(Image.open("src/walk1_m.png")),

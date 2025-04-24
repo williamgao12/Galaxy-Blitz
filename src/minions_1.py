@@ -11,7 +11,7 @@ root.destroy()
 root = tk.Tk()
 
 
-class Minions_1:
+class Minions1:
     #plat is the platform the minion will stay on
     def __init__(self, damage, health, plat):
         self.width = conversion(5, screenWidth)

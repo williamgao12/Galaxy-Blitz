@@ -17,8 +17,9 @@ original design, and what the source is for that code.
     Motive: We wanted to create the sprites for the astronauts
     Prompt: Create astronaut sprites around 40x80 pixels for a 2d game with mirrored versions
 3. Background Screen:
-    Source: Freepix
+    Source: ChatGPT
     Motive: To make the game look better
+    Prompt: Generate me a pixlized image of stars
 
 4. Planets:
     Source: Freepix
@@ -43,3 +44,42 @@ original design, and what the source is for that code.
     Source: ChatGPT
     Motive: I couldn't find a way to spawn the asteroids randomly with random size, and asked ChatGPT what the best way to have them be set randomly would be
     Prompt: Is there a way to spawn the asteroids with random size and at a random position with a maximum of 5 on screen at once?
+10. Background Music:
+    Source: KHI Video Game Music
+    Motive: To add music into the background of the game to add dynamics to the music
+11. Arrows:
+    Source: ChatGPT
+    Motive: To add a helpful visual to the tutorial screen
+    Prompt: Generate me an image of the arrows keys on a keyboard, with each key pressed as a seperate png
+
+
+    app.deathSound = Sound("gameOver.mp3")
+    app.hooraySound = Sound("endgame.mp3")
+    app.bossBattleSound = Sound("bossBattle.mp3")
+
+
+
+    app.screen = "gameEnd"
+        return
+    if app.screen == "gameEnd":
+            app.sound.pause()
+            app.hooraySound.play(loop=False)
+
+
+     elif app.screen == "gameEnd":
+        app.bossBattleSound.pause()
+        app.hooraySound.play()
+
+
+    def drawEnd(app):
+        drawRect(0,0,app.width,app.height, fill = gradient('khaki', 'paleGoldenrod','lightGoldenrodYellow',"lightyellow", "white"))
+        size = conversion(20, app.width)
+        size = conversion(20, app.height)
+        drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
+        drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
+        drawImage(app.trophy, conversion(60, app.width), conversion(40, app.height), width = size *6, height = size *6)
+
+
+mini.health -= app.damage
+                if mini.health <= 0:
+                    app.scene = "gameEnd"
