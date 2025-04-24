@@ -120,7 +120,7 @@ def initalizePlayerProperties(app):
     app.pBWidth = conversion(4, app.width)
     app.pBHeight = conversion(5, app.width)
     app.health = 100
-    app.damage = 40
+    app.damage = 80000000
     app.allowedToMove = True
     app.attack = False
     app.cooldown = 50
@@ -173,6 +173,9 @@ def initalizeImages(app):
     "astronaut_spaceship.png"))
     app.astronaut = CMUImage(Image.open("src/ast" 
     "ronaut.png"))
+    app.confetti = CMUImage(Image.open("src/confetti.png"))
+    app.trophy = CMUImage(Image.open("src/trophy.png"))
+    app.hooray = CMUImage(Image.open("src/hooray.png"))
     initalizeSprites(app)
 
 def initalizeSprites(app):
@@ -236,22 +239,16 @@ def initalizeArrowImages(app):
 
 def initalizeSound(app):
     app.sW, app.sH = getScreenSize()
-    #reset sound to prevent crashing
-    if hasattr(app, 'sound'):
-        app.sound.pause()
-    if hasattr(app, 'deathSound'):
-        app.deathSound.pause()
-    
-    #Menu Screen
+    for attr in ("sound","deathSound","hooraySound","bossBattleSound"):
+        snd = getattr(app, attr, None)
+        if snd:
+            snd.pause()
+    app.sound           = Sound("space_music.mp3")
+    app.sound.play(loop=True)
+    app.deathSound      = Sound("gameOver.mp3")
+    app.hooraySound     = Sound("endgame.mp3")
+    app.bossBattleSound = Sound("bossBattle.mp3")
 
-    #sound
-    file = 'space_music.mp3'
-    app.sound = Sound(file)
-    app.sound.play(loop = True)
-
-    #Game over screen
-    app.deathSound = Sound("gameOver.mp3")
-    
 def asteroidOverlapping(app, newY, newHeight):
     for asteroid in app.activeAsteroids:
         ay = asteroid['y']
@@ -295,6 +292,8 @@ def redrawAll(app):
         drawCutScene(app)
     if app.screen == "battle":
         drawBattle(app)
+    if app.screen == "end":
+        drawEnd(app)
 
 def drawMenu(app):
     drawImage(app.backgroundImage,0,0, width = app.width,
@@ -427,7 +426,10 @@ def drawEnd(app):
     size = conversion(20, app.height)
     drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
     drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
-    drawImage(app.trophy, conversion(60, app.width), conversion(40, app.height), width = size *6, height = size *6)
+    drawImage(app.trophy, conversion(50, app.width), conversion(10, app.height), width = size *6, height = size *6)
+    drawLabel("Press R to Restart", app.x, conversion(15, app.height),
+               size = 50, font = "montserrat",
+                    bold = True, fill = 'green', border = 'black')
 
 def onMousePress(app, mouseX, mouseY):
 
@@ -465,6 +467,8 @@ def onStep(app):
 
     elif app.screen == "battle":
         app.stepsPerSecond = 50
+        app.sound.pause()
+        app.bossBattleSound.play(loop=True)
         onStepBattle(app)
 
     if app.transitioning:
@@ -568,6 +572,13 @@ def onStepBattle(app):
     if(isTouching(app, app.flagX, app.flagY, 
                   app.flagWidth, app.flagHeight)):
         app.bossFightPhase = True
+
+    #checks if player kills all the minions in boss phase
+    if(app.bossFightPhase and app.minions == []):
+        app.bossBattleSound.pause()
+        app.screen = "end"
+        app.hooraySound.play(loop=True)
+
 
     #code for attack cooldown
     if(app.cooldown > 0):
@@ -735,11 +746,20 @@ def onKeyHold(app, keys):
 def onKeyPress(app, key):
     if app.screen == "gameOver":
         if key == "r":
+            initalizeSound(app)
+            onAppStart(app)
             app.sound.pause()
             app.deathSound.pause()
+    if app.screen == "end":
+        if key == "m":
+            app.hooraySound.pause()
             onAppStart(app)
     if app.screen == "battle":
         onKeyPressBattle(app, key)
+
+def safePause(sound):
+    if sound:
+        sound.pause()
 
 def onKeyRelease(app, key):
     if(app.screen == "battle"):
@@ -779,7 +799,7 @@ def onKeyPressBattle(app, key):
                 app.pBWidth = conversion(10, app.width)
             for mini in nearbyMinions:
                 if mini.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
-                    mini.health -= app.damage
+                    mini.health -= app.damage               
             app.cooldown = 50
 
 
