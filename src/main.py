@@ -239,10 +239,6 @@ def initalizeArrowImages(app):
 
 def initalizeSound(app):
     app.sW, app.sH = getScreenSize()
-    for attr in ("sound","deathSound","hooraySound","bossBattleSound"):
-        snd = getattr(app, attr, None)
-        if snd:
-            snd.pause()
     app.sound           = Sound("space_music.mp3")
     app.sound.play(loop=True)
     app.deathSound      = Sound("gameOver.mp3")
@@ -746,10 +742,9 @@ def onKeyHold(app, keys):
 def onKeyPress(app, key):
     if app.screen == "gameOver":
         if key == "r":
-            initalizeSound(app)
-            onAppStart(app)
             app.sound.pause()
             app.deathSound.pause()
+            onAppStart(app)
     if app.screen == "end":
         if key == "m":
             app.hooraySound.pause()
