@@ -518,7 +518,7 @@ def onStepTransition(app):
 
 
     app.survivalTime += 1
-    if app.survivalTime >= 100:
+    if app.survivalTime >= 1000:
         app.screen = 'cutscene'
 
     app.spriteIndex += 1
