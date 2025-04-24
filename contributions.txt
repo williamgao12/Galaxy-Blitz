@@ -48,3 +48,9 @@ Charles
   - Player interaction
   - DrawBattle()
   - Math for the functions
+  - worked on completely merging battle screen into one main.py
+  - completly worked on style 
+  - debugged all of battle screen and half of transition/tutorial
+  - debugged sound behaviors
+  - minion class
+
