@@ -17,7 +17,6 @@ Charles
  - Wrote Title screen
  - Wrote Transition screen
  - Background Screen & Planets
- - AI boss
  - Implemented Sound in each phase
  - app.screen and each screen change/transition
  - Sizes for each image and shape drawn to change size for the screen
@@ -25,11 +24,27 @@ Charles
  - The fading screen for the transition to the battle phase
  - Spawning the Asteroids (Except the dictionary, see citations)
  - Collision Checker with the Asteroids
- - Everything in main.py redrawAll(app)
- - Everything in onMousePress
+ - Wrote Tutorial Screen
+ - DrawMenu()
+ - DrawTutorial()
+ - DrawTransition()
+ - DrawGameOver()
+ - DrawCutscene()
+ - DrawEnd()
+ - Title Screen Planet buttons
+ - Time
+ - Fade Screen & Transition
 
  Will
   - Wrote Battle screen
   - Platform class
   - Conversion File
   - Heart and lives
+  - Implemented Astronaut Sprites and worked on all other Sprites
+  - Attack relationships
+  - Minion to Boss transition
+  - Tracking player position
+  - Platform
+  - Player interaction
+  - DrawBattle()
+  - Math for the functions
