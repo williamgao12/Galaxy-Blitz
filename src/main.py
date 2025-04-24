@@ -1,12 +1,8 @@
 from cmu_graphics import *
-import time
 import random
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 from urllib.request import urlopen
-import os
-import sys
-from io import BytesIO
 from minions_1 import Minions_1
 from platform_1 import Platform
 from boss_1 import Boss_1
@@ -24,7 +20,8 @@ imageURLSaturn = "https://raw.githubusercontent.com" \
 "/Dexpressoo/Charles-Hu---15-112-TP/refs/heads/main/stun" \
 "ning-3d-render-ringed-planet-celestial-body-cosmic-wonder" \
 "_191095-79308-removebg-preview.png"
-imageURL = "https://t4.ftcdn.net/jpg/02/43/75/73/360_F_243757367_gBpS6R5c8DB7pL5gw9gi9KXlzFfbdZOA.jpg"
+imageURL = "https://t4.ftcdn.net/jpg/02/43/75/73/360" \
+"_F_243757367_gBpS6R5c8DB7pL5gw9gi9KXlzFfbdZOA.jpg"
 # Distance
 def distance(x0, y0, x1, y1):
     return ((x1-x0)**2 + (y1-y0)**2) ** 0.5
@@ -444,7 +441,7 @@ def drawEnd(app):
     size = conversion(20, app.height)
     drawImage(app.confetti, 0, 0, width = app.width, height = app.height)
     drawImage(app.hooray, conversion(20, app.width), conversion(40, app.height))
-    drawImage(app.trophy, conversion(60, app.width), conversion(40, app.height), width = size *2, height = size)
+    drawImage(app.trophy, conversion(60, app.width), conversion(40, app.height), width = size *6, height = size *6)
 
 def onMousePress(app, mouseX, mouseY):
 
@@ -810,7 +807,9 @@ def onKeyPressBattle(app, key):
             if(app.spriteIndexB == 4 or app.spriteIndexB == 5):
                 app.pBWidth = conversion(10, app.width)
             for mini in nearbyMinions:
-                if not mini.isTouching(app.Bx, app.By, app.pBWidth, app.pBHeight):
+                if not mini.isTouching(app.Bx,
+                                        app.By, app.pBWidth,
+                                          app.pBHeight):
                     continue
                 if mini is app.boss:
                     if app.boss.tryBlock():
