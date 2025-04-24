@@ -331,10 +331,10 @@ def drawTutorial(app):
     drawRect(0,0,app.width, app.height, fill= 'grey')
     drawImage(app.astronaut2, app.x2, app.y2,
                 height = app.pHeight, width = app.pWidth)
-    drawRect(app.width * 0.45 , app.height * 0.2,
+    drawRect(app.width * 0.45, app.height * 0.2,
                 app.width * 0.5, app.height * 0.35, fill = "lightGray")
     drawLabel("Use the arrow keys to move",
-                app.width * 0.7 , app.height/4, font = "orbitron", size = 60)
+                app.width * 0.7 , app.height/4, font = "orbitron", size = conversion(3.5, app.width))
     drawImage(app.arrow, app.arrowL, app.arrowT,
                 width = app.width/10, height = app.height/6 )
 
