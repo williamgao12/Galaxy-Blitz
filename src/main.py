@@ -3,7 +3,7 @@ import random
 import tkinter as tk # Refer to Citation 1 in citations.txt for this line
 from PIL import Image
 from urllib.request import urlopen
-from minions_1 import Minions_1
+from minions_1 import Minions1
 from platform_1 import Platform
 
 
@@ -120,7 +120,7 @@ def initalizePlayerProperties(app):
     app.pBWidth = conversion(4, app.width)
     app.pBHeight = conversion(5, app.width)
     app.health = 100
-    app.damage = 80000000
+    app.damage = 30
     app.allowedToMove = True
     app.attack = False
     app.cooldown = 50
@@ -193,11 +193,11 @@ def initalizeSprites(app):
 
     #move, x, y, width, height, left, right, speed, color
 
-    app.minions = [Minions_1(15, 100, app.platforms[1]),
-                   Minions_1(10, 80, app.platforms[2]),
-                   Minions_1(10, 100, app.platforms[3]),
-                   Minions_1(10, 100, app.platforms[3]),
-                   Minions_1(15, 120, app.platforms[4])]
+    app.minions = [Minions1(15, 100, app.platforms[1]),
+                   Minions1(10, 80, app.platforms[2]),
+                   Minions1(10, 100, app.platforms[3]),
+                   Minions1(10, 100, app.platforms[3]),
+                   Minions1(15, 120, app.platforms[4])]
     #damage, health, plat
 
     app.minionSprite = [CMUImage(Image.open("src/Skeleton_Frame1.png")),
@@ -299,7 +299,7 @@ def drawMenu(app):
     earthBtnY = app.height * 0.75
     drawRect(earthBtnX, earthBtnY, app.width * 0.125,
                 app.height*0.0725, fill = 'gray')
-    earthLabelX = app.width * 0.27
+    earthLabelX = app.width * 0.273
     earthLabelY = app.height * 0.79
     drawLabel("Press for Earth",earthLabelX,
                 earthLabelY, size = conversion(1.7, app.width), 
@@ -315,7 +315,7 @@ def drawMenu(app):
                 saturnLabelY,size = conversion(1.5, app.width),
                     font = "orbitron", bold = True)
 
-    drawLabel(" Space Game", app.cx , app.height * 0.03,
+    drawLabel("Galaxy Blitz", app.cx , app.height * 0.03,
                 fill = 'blue', size = conversion(4, app.width),
                     border = 'black', borderWidth = 2, font = "orbitron")
 
@@ -516,7 +516,7 @@ def onStepTransition(app):
 
 
     app.survivalTime += 1
-    if app.survivalTime >= 200:
+    if app.survivalTime >= 1000:
         app.screen = 'cutscene'
 
     app.spriteIndex += 1
@@ -561,7 +561,7 @@ def onStepBattle(app):
     if app.health <= 0:
         # only trigger once
         if app.screen != "gameOver":
-            app.sound.pause()
+            app.bossBattleSound.pause()
             app.deathSound.play(loop=False)
         app.screen = "gameOver"
         return
@@ -689,9 +689,9 @@ def updateBossScreen(app):
                                 100, 5, "lightSalmon"),
                         Platform(True, 35, 60, 20, 3, 35, 65, 5, 
                                 "lightSalmon")]
-    app.minions = [Minions_1(30, 300, app.platforms[0]),
-                    Minions_1(10, 100, app.platforms[1]),
-                    Minions_1(10, 100, app.platforms[3])]
+    app.minions = [Minions1(30, 300, app.platforms[0]),
+                    Minions1(10, 100, app.platforms[1]),
+                    Minions1(10, 100, app.platforms[3])]
     app.minionSprite = [CMUImage(Image.open("src/walk1.png")),
         CMUImage(Image.open("src/walk2.png")),
         CMUImage(Image.open("src/walk1_m.png")),
