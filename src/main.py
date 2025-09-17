@@ -113,7 +113,7 @@ def initalizePlayerProperties(app):
     app.pBWidth = conversion(4, app.width)
     app.pBHeight = conversion(5, app.width)
     app.health = 100
-    app.damage = 30
+    app.damage = 8000000
     app.allowedToMove = True
     app.attack = False
     app.cooldown = 50
